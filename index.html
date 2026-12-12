@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English for Nusantara - Grade 7 Interactive E-Book</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar & smooth transitions */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .speaking-pulse {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand & Mobile Menu Toggle -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-book-open text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">English Grade 7</h1>
+                        <p class="text-[11px] font-medium text-indigo-600 hidden sm:block">Kurikulum Merdeka • Interactive Audio Book</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Global Controls: Speed, Translation Toggle & Download -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap justify-end">
+                <!-- Speech Accent Selector -->
+                <select id="voice-accent-select" onchange="setVoiceAccent(this.value)" title="Pilih Aksen Suara" class="hidden md:block bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="en-US">🇺🇸 US English</option>
+                    <option value="en-GB">🇬🇧 UK English</option>
+                </select>
+
+                <!-- Speech Speed Control -->
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200" title="Kecepatan Suara (Speech Rate)">
+                    <button onclick="setSpeechRate(0.65)" id="rate-slow" class="px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        🐢 <span class="hidden sm:inline">0.65x</span>
+                    </button>
+                    <button onclick="setSpeechRate(1.0)" id="rate-normal" class="px-2 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">
+                        1.0x
+                    </button>
+                    <button onclick="setSpeechRate(1.2)" id="rate-fast" class="px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                        ⚡ <span class="hidden sm:inline">1.2x</span>
+                    </button>
+                </div>
+
+                <!-- Toggle Translation -->
+                <button onclick="toggleTranslations()" id="btn-toggle-trans" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                    <i class="fa-solid fa-language text-sm"></i>
+                    <span class="hidden sm:inline" id="trans-label">Arti: Tampil</span>
+                </button>
+
+                <!-- Download Offline HTML File -->
+                <button onclick="downloadStandaloneBook()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition" title="Unduh Buku & Latihan sebagai file HTML mandiri">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden md:inline">Unduh Buku & Latihan (HTML)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+        
+        <!-- Sidebar Navigation (Desktop & Mobile Drawer) -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:block transition-transform duration-300 ease-in-out pt-16 lg:pt-6 pb-8 px-4 flex flex-col justify-between overflow-y-auto">
+            <div>
+                <div class="px-3 mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Daftar Isi (Chapters)</span>
+                </div>
+                <nav class="space-y-1.5" id="chapter-nav">
+                    <!-- Nav items injected by JS -->
+                </nav>
+
+                <!-- Audio Status Box -->
+                <div class="mt-6 p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-indigo-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high text-indigo-600"></i> Mesin Suara (TTS)
+                        </span>
+                        <span id="tts-status-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">Siap (en-US)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                        Klik ikon speaker <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px]"><i class="fa-solid fa-volume-high"></i></span> di mana saja untuk mendengarkan pelafalan bahasa Inggris.
+                    </p>
+                    <button onclick="stopSpeech()" class="w-full py-1.5 px-3 rounded-xl bg-white border border-indigo-200 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-stop"></i> Hentikan Suara
+                    </button>
+                </div>
+            </div>
+
+            <!-- Student Progress Summary -->
+            <div class="mt-6 pt-4 border-t border-slate-100 px-2">
+                <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                    <span>Total Skor Latihan</span>
+                    <span id="sidebar-score" class="text-indigo-600 font-bold">0 / 52</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div id="sidebar-progress" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1.5">120+ Kosakata • 6 Bab • 4 Mode Latihan</p>
+            </div>
+        </aside>
+
+        <!-- Overlay for mobile sidebar -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/40 z-20 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full">
+            <div id="content-area" class="space-y-8">
+                <!-- Dynamic Chapter or Quiz Content Rendered Here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. DATA MATERI BUKU DIGITAL KELAS 7 SMP (6 BAB KURIKULUM MERDEKA)
+        // =========================================================================
+        const bookData = {
+            chapters: [
+                {
+                    id: 'ch1',
+                    number: 'Chapter 1',
+                    title: 'About Me',
+                    subtitle: 'Greetings, Self-Introduction, Hobbies, Family & Personal Traits',
+                    color: 'from-blue-600 to-indigo-600',
+                    badgeColor: 'bg-blue-100 text-blue-700',
+                    icon: 'fa-user-graduate',
+                    objectives: [
+                        'Menyapa dan berpamitan dalam bahasa Inggris (Greetings & Leave-takings).',
+                        'Memperkenalkan diri sendiri, umur, asal, dan anggota keluarga.',
+                        'Mendeskripsikan hobi, ciri fisik, dan sifat kepribadian seseorang.'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: To Be (am, is, are) & Pronouns',
+                        rules: [
+                            { pattern: 'I + am (I’m)', example: 'I am a seventh-grade student. / I am twelve years old.', note: 'Digunakan untuk subjek "I" (Saya).' },
+                            { pattern: 'He / She / It + is', example: 'She is my sister. / His hobby is fishing.', note: 'Digunakan untuk subjek tunggal orang ketiga.' },
+                            { pattern: 'You / We / They + are', example: 'We are classmates. / They are very friendly.', note: 'Digunakan untuk subjek jamak dan "You".' },
+                            { pattern: 'Possessive Adjectives', example: 'My name, Your hobby, His father, Her mother.', note: 'Menunjukkan kepemilikan sebelum kata benda.' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '👋', cat: 'Expressions', en: 'Good morning', id: 'Selamat pagi', phonetic: '/ɡʊd ˈmɔːrnɪŋ/', ex: 'Good morning, Mr. Budi! How are you today?' },
+                        { emoji: '🤝', cat: 'Expressions', en: 'Nice to meet you', id: 'Senang bertemu denganmu', phonetic: '/naɪs tə miːt juː/', ex: 'Hello, I am Monita. Nice to meet you!' },
+                        { emoji: '🙋‍♂️', cat: 'Expressions', en: 'Let me introduce myself', id: 'Izinkan saya memperkenalkan diri', phonetic: '/let miː ˌɪntrəˈdjuːs maɪˈself/', ex: 'Good afternoon, friends. Let me introduce myself.' },
+                        { emoji: '👋', cat: 'Expressions', en: 'See you tomorrow', id: 'Sampai jumpa besok', phonetic: '/siː juː təˈmɒrəʊ/', ex: 'Goodbye, Galang! See you tomorrow at school.' },
+                        { emoji: '🏠', cat: 'Nouns', en: 'Hometown', id: 'Kota asal / kampung halaman', phonetic: '/ˈhəʊmtaʊn/', ex: 'My hometown is Balikpapan in East Kalimantan.' },
+                        { emoji: '👨‍👩‍👧‍👦', cat: 'Nouns', en: 'Parents', id: 'Orang tua (ayah & ibu)', phonetic: '/ˈpeərənts/', ex: 'I live happily with my parents and my little brother.' },
+                        { emoji: '👧', cat: 'Nouns', en: 'Younger sister', id: 'Adik perempuan', phonetic: '/ˈjʌŋɡər ˈsɪstər/', ex: 'Sinta is my younger sister. She is eight years old.' },
+                        { emoji: '👦', cat: 'Nouns', en: 'Elder brother', id: 'Kakak laki-laki', phonetic: '/ˈeldər ˈbrʌðər/', ex: 'My elder brother studies at senior high school.' },
+                        { emoji: '👯', cat: 'Nouns', en: 'Classmate', id: 'Teman sekelas', phonetic: '/ˈklɑːsmeɪt/', ex: 'Andre is my new classmate in Class 7A.' },
+                        { emoji: '🎂', cat: 'Nouns', en: 'Date of birth', id: 'Tanggal lahir', phonetic: '/deɪt əv bɜːθ/', ex: 'Please write your full name and date of birth.' },
+                        { emoji: '🎣', cat: 'Verbs', en: 'Fishing', id: 'Memancing', phonetic: '/ˈfɪʃɪŋ/', ex: 'Galang and his father enjoy fishing at the river.' },
+                        { emoji: '🚴', cat: 'Verbs', en: 'Cycling', id: 'Bersepeda', phonetic: '/ˈsaɪklɪŋ/', ex: 'Cycling in the morning keeps my body healthy.' },
+                        { emoji: '📚', cat: 'Verbs', en: 'Reading novels', id: 'Membaca novel', phonetic: '/ˈriːdɪŋ ˈnɒvlz/', ex: 'Monita spends her free time reading novels.' },
+                        { emoji: '🎨', cat: 'Verbs', en: 'Drawing', id: 'Menggambar', phonetic: '/ˈdrɔːɪŋ/', ex: 'My hobby is drawing animals and landscapes.' },
+                        { emoji: '😊', cat: 'Adjectives', en: 'Friendly', id: 'Ramah', phonetic: '/ˈfrendli/', ex: 'Everyone likes Pipit because she is very friendly.' },
+                        { emoji: '🤓', cat: 'Adjectives', en: 'Diligent', id: 'Rajin', phonetic: '/ˈdɪlɪdʒənt/', ex: 'She is a diligent student who always does her homework.' },
+                        { emoji: '😄', cat: 'Adjectives', en: 'Cheerful', id: 'Ceria', phonetic: '/ˈtʃɪəfl/', ex: 'Andre is a cheerful boy who makes us laugh.' },
+                        { emoji: '📏', cat: 'Adjectives', en: 'Tall and slim', id: 'Tinggi dan langsing', phonetic: '/tɔːl ənd slɪm/', ex: 'My basketball coach is very tall and slim.' },
+                        { emoji: '💇‍♀️', cat: 'Adjectives', en: 'Curly hair', id: 'Rambut keriting', phonetic: '/ˈkɜːli heər/', ex: 'Bima has short black curly hair.' },
+                        { emoji: '🤝', cat: 'Adjectives', en: 'Helpful', id: 'Suka menolong', phonetic: '/ˈhelpfl/', ex: 'Thank you for carrying the books. You are so helpful!' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: First Day at Junior High School',
+                            lines: [
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Hello! Good morning. My name is Galang. What is your name?', id: 'Halo! Selamat pagi. Nama saya Galang. Siapa namamu?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Hi, Galang! Good morning. I am Monita. Nice to meet you.', id: 'Hai, Galang! Selamat pagi. Saya Monita. Senang bertemu denganmu.' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Nice to meet you too, Monita. Where do you live?', id: 'Senang bertemu denganmu juga, Monita. Di mana kamu tinggal?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'I live on Jalan Merdeka. By the way, what is your hobby?', id: 'Saya tinggal di Jalan Merdeka. Ngomong-ngomong, apa hobimu?' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'My hobby is fishing and cycling. How about you?', id: 'Hobi saya memancing dan bersepeda. Bagaimana denganmu?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'I love reading novels and listening to music.', id: 'Saya suka membaca novel dan mendengarkan musik.' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Introducing a New Friend',
+                            lines: [
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Pipit, this is my cousin, Rama. He just moved from Bandung.', id: 'Pipit, ini sepupuku, Rama. Dia baru saja pindah dari Bandung.' },
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'Hi, Rama! Welcome to SMP Merdeka. How old are you?', id: 'Hai, Rama! Selamat datang di SMP Merdeka. Berapa umurmu?' },
+                                { speaker: 'Rama', avatar: '🧑🏽', en: 'Hello, Pipit! I am thirteen years old. I am in Class 7B.', id: 'Halo, Pipit! Umur saya tiga belas tahun. Saya di kelas 7B.' },
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'That is great! Let us go to the canteen together during break time.', id: 'Bagus sekali! Ayo kita ke kantin bersama saat jam istirahat.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'Reading Corner: Meet Galang and His Family!',
+                        paragraphs: [
+                            {
+                                en: 'Hello, friends! Let me introduce myself. My full name is Galang Putra. I am twelve years old and I am a seventh-grade student at SMP Merdeka. I have short black hair and dark brown eyes.',
+                                id: 'Halo, teman-teman! Izinkan saya memperkenalkan diri. Nama lengkap saya Galang Putra. Saya berumur dua belas tahun dan saya siswa kelas tujuh di SMP Merdeka. Saya memiliki rambut hitam pendek dan mata cokelat tua.'
+                            },
+                            {
+                                en: 'I live in Kalimantan with my parents and my younger sister, Sinta. My father is a teacher and my mother is a nurse. Sinta is cheerful and loves drawing. On weekends, my family likes cycling around the city park together.',
+                                id: 'Saya tinggal di Kalimantan bersama orang tua dan adik perempuan saya, Sinta. Ayah saya seorang guru dan ibu saya seorang perawat. Sinta anak yang ceria dan suka menggambar. Di akhir pekan, keluarga saya suka bersepeda mengelilingi taman kota bersama.'
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 'ch2',
+                    number: 'Chapter 2',
+                    title: 'Culinary and Me',
+                    subtitle: 'Favorite Foods, Drinks, Tastes, Cooking Verbs & Procedure Text',
+                    color: 'from-orange-500 to-rose-600',
+                    badgeColor: 'bg-orange-100 text-orange-700',
+                    icon: 'fa-utensils',
+                    objectives: [
+                        'Menyebutkan berbagai makanan, camilan, dan minuman favorit.',
+                        'Mendeskripsikan rasa dan tekstur makanan menggunakan kata sifat (Adjectives).',
+                        'Memahami kata kerja memasak (Cooking Verbs) dan teks prosedur resep sederhana.'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: Imperative Sentences (Kalimat Perintah Resep)',
+                        rules: [
+                            { pattern: 'Verb 1 (Base Form) + Object', example: 'Cut the carrots. / Pour hot water into the glass.', note: 'Digunakan untuk memberi instruksi atau langkah memasak.' },
+                            { pattern: 'Sequence Words (Kata Urutan)', example: 'First, ... Second, ... Next, ... Then, ... Finally, ...', note: 'Menunjukkan urutan langkah dalam teks prosedur.' },
+                            { pattern: 'Countable vs Uncountable Nouns', example: 'Two eggs, three bananas (bisa dihitung) | Sugar, water, salt (tidak bisa dihitung).', note: 'Gunakan takaran seperti "a spoon of sugar" atau "a glass of water".' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '🍛', cat: 'Nouns', en: 'Fried rice', id: 'Nasi goreng', phonetic: '/fraɪd raɪs/', ex: 'My mother cooks special fried rice for breakfast.' },
+                        { emoji: '🍌', cat: 'Nouns', en: 'Banana fritters', id: 'Pisang goreng', phonetic: '/bəˈnɑːnə ˈfrɪtərz/', ex: 'Warm banana fritters taste delicious with tea.' },
+                        { emoji: '🍢', cat: 'Nouns', en: 'Chicken satay', id: 'Sate ayam', phonetic: '/ˈtʃɪkɪn ˈsæteɪ/', ex: 'Chicken satay with peanut sauce is my favorite dish.' },
+                        { emoji: '🍜', cat: 'Nouns', en: 'Meatball soup', id: 'Bakso kuah', phonetic: '/ˈmiːtbɔːl suːp/', ex: 'I like eating hot meatball soup on a rainy day.' },
+                        { emoji: '🧊', cat: 'Nouns', en: 'Sweet iced tea', id: 'Es teh manis', phonetic: '/swiːt aɪst tiː/', ex: 'Please give me a glass of sweet iced tea.' },
+                        { emoji: '🥑', cat: 'Nouns', en: 'Avocado juice', id: 'Jus alpukat', phonetic: '/ˌævəˈkɑːdəʊ dʒuːs/', ex: 'Avocado juice is thick, creamy, and healthy.' },
+                        { emoji: '🧂', cat: 'Nouns', en: 'Ingredients', id: 'Bahan-bahan', phonetic: '/ɪnˈɡriːdiənts/', ex: 'Prepare all the ingredients before you start cooking.' },
+                        { emoji: '🍳', cat: 'Nouns', en: 'Frying pan', id: 'Wajan penggorengan', phonetic: '/ˈfraɪɪŋ pæn/', ex: 'Heat two tablespoons of cooking oil in a frying pan.' },
+                        { emoji: '🥄', cat: 'Nouns', en: 'Teaspoon', id: 'Sendok teh', phonetic: '/ˈtiːspuːn/', ex: 'Add one teaspoon of salt into the soup.' },
+                        { emoji: '🍬', cat: 'Adjectives', en: 'Sweet', id: 'Manis', phonetic: '/swiːt/', ex: 'This mango pudding is very sweet.' },
+                        { emoji: '🌶️', cat: 'Adjectives', en: 'Spicy', id: 'Pedas', phonetic: '/ˈspaɪsi/', ex: 'Do not put too much chili if you do not like spicy food.' },
+                        { emoji: '🥨', cat: 'Adjectives', en: 'Salty', id: 'Asin', phonetic: '/ˈsɔːlti/', ex: 'The potato chips are a little bit salty.' },
+                        { emoji: '🍋', cat: 'Adjectives', en: 'Sour', id: 'Asam', phonetic: '/ˈsaʊər/', ex: 'Fresh lemon juice tastes sour and refreshing.' },
+                        { emoji: '🍪', cat: 'Adjectives', en: 'Crunchy', id: 'Renyah / garing', phonetic: '/ˈkrʌntʃi/', ex: 'Fried crackers are very crunchy when you bite them.' },
+                        { emoji: '😋', cat: 'Adjectives', en: 'Delicious', id: 'Lezat / enak', phonetic: '/dɪˈlɪʃəs/', ex: 'Wow, your homemade cake is really delicious!' },
+                        { emoji: '🔪', cat: 'Verbs', en: 'Slice / Chop', id: 'Mengiris / memotong', phonetic: '/slaɪs / tʃɒp/', ex: 'Slice the onions and garlic thinly.' },
+                        { emoji: '🥣', cat: 'Verbs', en: 'Stir well', id: 'Aduk rata', phonetic: '/stɜːr wel/', ex: 'Pour the sugar into the cup and stir well.' },
+                        { emoji: '🫗', cat: 'Verbs', en: 'Pour', id: 'Menuangkan', phonetic: '/pɔːr/', ex: 'Pour hot water carefully into the teapot.' },
+                        { emoji: '🔥', cat: 'Verbs', en: 'Boil', id: 'Merebus', phonetic: '/bɔɪl/', ex: 'Boil the noodles for three minutes.' },
+                        { emoji: '🍤', cat: 'Verbs', en: 'Fry', id: 'Menggoreng', phonetic: '/fraɪ/', ex: 'Fry the tempeh until it turns golden brown.' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: Lunch at the School Canteen',
+                            lines: [
+                                { speaker: 'Andre', avatar: '🧑🏽', en: 'What are you eating, Monita? It smells so delicious!', id: 'Apa yang sedang kamu makan, Monita? Baunya sangat lezat!' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'I am eating banana fritters. They are sweet and crunchy. Do you want one?', id: 'Saya sedang makan pisang goreng. Rasanya manis dan renyah. Apakah kamu mau satu?' },
+                                { speaker: 'Andre', avatar: '🧑🏽', en: 'Yes, please! Thank you. I am drinking cold iced tea because my meatballs are very spicy.', id: 'Ya, boleh! Terima kasih. Saya minum es teh dingin karena bakso saya sangat pedas.' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Haha, be careful with the chili sauce, Andre!', id: 'Haha, hati-hati dengan saus sambalnya, Andre!' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Cooking Fried Rice Together',
+                            lines: [
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Mom, can I help you make fried rice for dinner?', id: 'Bu, bolehkah saya membantu membuat nasi goreng untuk makan malam?' },
+                                { speaker: 'Mother', avatar: '👩🏽', en: 'Sure, Galang! First, please chop the garlic and slice the sausages.', id: 'Tentu, Galang! Pertama, tolong cincang bawang putih dan iris sosisnya.' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Done, Mom! What is the next step?', id: 'Sudah, Bu! Apa langkah selanjutnya?' },
+                                { speaker: 'Mother', avatar: '👩🏽', en: 'Now put the rice into the frying pan, add sweet soy sauce, and stir well.', id: 'Sekarang masukkan nasi ke wajan, tambahkan kecap manis, dan aduk rata.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'Procedure Text: How to Make Sweet Iced Tea',
+                        paragraphs: [
+                            {
+                                en: 'To make a refreshing glass of sweet iced tea, prepare these simple ingredients: one tea bag, two teaspoons of sugar, hot water, ice cubes, and a slice of fresh lemon.',
+                                id: 'Untuk membuat segelas es teh manis yang menyegarkan, siapkan bahan-bahan sederhana ini: satu kantong teh celup, dua sendok teh gula, air panas, es batu, dan seiris lemon segar.'
+                            },
+                            {
+                                en: 'Steps: First, put the tea bag and sugar into a glass. Second, pour hot water into the glass and stir well until the sugar dissolves. Third, remove the tea bag. Finally, add ice cubes and put a slice of lemon on top. Serve cold!',
+                                id: 'Langkah-langkah: Pertama, masukkan kantong teh dan gula ke dalam gelas. Kedua, tuangkan air panas ke dalam gelas dan aduk rata sampai gula larut. Ketiga, angkat kantong teh. Terakhir, tambahkan es batu dan letakkan seiris lemon di atasnya. Sajikan dingin!'
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 'ch3',
+                    number: 'Chapter 3',
+                    title: 'Home Sweet Home',
+                    subtitle: 'Rooms in a House, Furniture, Prepositions & Household Chores',
+                    color: 'from-emerald-600 to-teal-600',
+                    badgeColor: 'bg-emerald-100 text-emerald-700',
+                    icon: 'fa-house-chimney',
+                    objectives: [
+                        'Mengidentifikasi bagian ruangan dan perabotan di dalam rumah.',
+                        'Menggunakan preposisi tempat (in, on, under, next to, behind, between).',
+                        'Menceritakan kegiatan membersihkan rumah (Household Chores).'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: There is / There are & Prepositions of Place',
+                        rules: [
+                            { pattern: 'There is + Singular Noun', example: 'There is a big sofa in the living room.', note: 'Digunakan jika benda hanya berjumlah satu.' },
+                            { pattern: 'There are + Plural Noun', example: 'There are two soft pillows on my bed.', note: 'Digunakan jika benda berjumlah lebih dari satu.' },
+                            { pattern: 'Prepositions of Place', example: 'in (di dalam), on (di atas menempel), under (di bawah), next to (di sebelah), behind (di belakang).', note: 'Menjelaskan posisi benda secara akurat.' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '🛋️', cat: 'Nouns', en: 'Living room', id: 'Ruang tamu / keluarga', phonetic: '/ˈlɪvɪŋ ruːm/', ex: 'We watch television together in the living room.' },
+                        { emoji: '🛏️', cat: 'Nouns', en: 'Bedroom', id: 'Kamar tidur', phonetic: '/ˈbedruːm/', ex: 'My bedroom is clean, tidy, and comfortable.' },
+                        { emoji: '🍳', cat: 'Nouns', en: 'Kitchen', id: 'Dapur', phonetic: '/ˈkɪtʃɪn/', ex: 'My mother is cooking soup in the kitchen.' },
+                        { emoji: '🚿', cat: 'Nouns', en: 'Bathroom', id: 'Kamar mandi', phonetic: '/ˈbɑːθruːm/', ex: 'I brush my teeth in the bathroom every morning.' },
+                        { emoji: '🍽️', cat: 'Nouns', en: 'Dining room', id: 'Ruang makan', phonetic: '/ˈdaɪnɪŋ ruːm/', ex: 'There is a wooden dining table in the dining room.' },
+                        { emoji: '🚗', cat: 'Nouns', en: 'Garage', id: 'Garasi', phonetic: '/ˈɡærɑːʒ/', ex: 'Father parks his car and bicycle in the garage.' },
+                        { emoji: '🛌', cat: 'Nouns', en: 'Pillow and blanket', id: 'Bantal dan selimut', phonetic: '/ˈpɪləʊ ənd ˈblæŋkɪt/', ex: 'I put two soft pillows and a warm blanket on my bed.' },
+                        { emoji: '🪑', cat: 'Nouns', en: 'Study desk', id: 'Meja belajar', phonetic: '/ˈstʌdi desk/', ex: 'I do my English homework at my study desk.' },
+                        { emoji: '🧊', cat: 'Nouns', en: 'Refrigerator', id: 'Kulkas / lemari es', phonetic: '/rɪˈfrɪdʒəreɪtər/', ex: 'We keep fresh milk and fruits in the refrigerator.' },
+                        { emoji: '🔥', cat: 'Nouns', en: 'Gas stove', id: 'Kompor gas', phonetic: '/ɡæs stəʊv/', ex: 'Turn off the gas stove after you finish cooking.' },
+                        { emoji: '📦', cat: 'Expressions', en: 'Under the table', id: 'Di bawah meja', phonetic: '/ˈʌndər ðə ˈteɪbl/', ex: 'Look! The cute cat is sleeping under the table.' },
+                        { emoji: '↔️', cat: 'Expressions', en: 'Next to the sofa', id: 'Di sebelah sofa', phonetic: '/nekst tə ðə ˈsəʊfə/', ex: 'There is a tall floor lamp next to the sofa.' },
+                        { emoji: '📍', cat: 'Expressions', en: 'Behind the door', id: 'Di belakang pintu', phonetic: '/bɪˈhaɪnd ðə dɔːr/', ex: 'I hang my school bag behind the bedroom door.' },
+                        { emoji: '🧹', cat: 'Verbs', en: 'Sweep the floor', id: 'Menyapu lantai', phonetic: '/swiːp ðə flɔːr/', ex: 'Sinta uses a broom to sweep the floor every afternoon.' },
+                        { emoji: '🧽', cat: 'Verbs', en: 'Mop the floor', id: 'Mengepel lantai', phonetic: '/mɒp ðə flɔːr/', ex: 'After sweeping, we mop the floor so it shines.' },
+                        { emoji: '🛏️', cat: 'Verbs', en: 'Make the bed', id: 'Merapikan tempat tidur', phonetic: '/meɪk ðə bed/', ex: 'I always make the bed right after waking up.' },
+                        { emoji: '🍽️', cat: 'Verbs', en: 'Wash the dishes', id: 'Mencuci piring', phonetic: '/wɒʃ ðə ˈdɪʃɪz/', ex: 'Galang helps his sister wash the dishes after dinner.' },
+                        { emoji: '🗑️', cat: 'Verbs', en: 'Take out the trash', id: 'Membuang sampah', phonetic: '/teɪk aʊt ðə træʃ/', ex: 'Please take out the trash to the bin outside.' },
+                        { emoji: '✨', cat: 'Adjectives', en: 'Clean and tidy', id: 'Bersih dan rapi', phonetic: '/kliːn ənd ˈtaɪdi/', ex: 'A clean and tidy house makes everyone feel happy.' },
+                        { emoji: '🏡', cat: 'Adjectives', en: 'Cozy', id: 'Nyaman dan hangat', phonetic: '/ˈkəʊzi/', ex: 'Our small living room feels very cozy.' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: Looking for the Keys',
+                            lines: [
+                                { speaker: 'Mother', avatar: '👩🏽', en: 'Sinta, have you seen my house keys? They are not in my bag.', id: 'Sinta, apakah kamu melihat kunci rumah Ibu? Kuncinya tidak ada di tas Ibu.' },
+                                { speaker: 'Sinta', avatar: '👧🏽', en: 'Let me check the living room, Mom. Are they on the coffee table?', id: 'Biar saya periksa ruang tamu, Bu. Apakah kuncinya ada di atas meja kopi?' },
+                                { speaker: 'Mother', avatar: '👩🏽', en: 'No, I already checked there.', id: 'Tidak, Ibu sudah memeriksa di sana.' },
+                                { speaker: 'Sinta', avatar: '👧🏽', en: 'Look! They are under the magazine, next to the television!', id: 'Lihat! Kuncinya ada di bawah majalah, di sebelah televisi!' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Weekend Cleaning Chores',
+                            lines: [
+                                { speaker: 'Father', avatar: '👨🏽', en: 'Good morning, kids! Today is Sunday. Let us clean our house together.', id: 'Selamat pagi, anak-anak! Hari ini hari Minggu. Ayo bersihkan rumah kita bersama.' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'I will sweep and mop the living room floor, Dad.', id: 'Saya akan menyapu dan mengepel lantai ruang tamu, Yah.' },
+                                { speaker: 'Sinta', avatar: '👧🏽', en: 'And I will water the flowers in the garden and tidy up my study desk.', id: 'Dan saya akan menyiram bunga di taman serta merapikan meja belajar saya.' },
+                                { speaker: 'Father', avatar: '👨🏽', en: 'Great teamwork! I will wash the car in the garage.', id: 'Kerja sama yang hebat! Ayah akan mencuci mobil di garasi.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'Descriptive Text: My Cozy Bedroom',
+                        paragraphs: [
+                            {
+                                en: 'My bedroom is my favorite place in the house. The walls are painted light blue. There is a comfortable bed with two soft pillows and a warm blanket. Above the bed, there is a small clock on the wall.',
+                                id: 'Kamar tidurku adalah tempat favoritku di rumah. Dindingnya dicat biru muda. Ada tempat tidur yang nyaman dengan dua bantal empuk dan selimut hangat. Di atas tempat tidur, ada jam kecil di dinding.'
+                            },
+                            {
+                                en: 'Next to the bed, there is a wooden study desk and a chair. On the desk, I put my lamp, English dictionary, and pencil case. Every morning, I make the bed and sweep the floor so my room stays clean and tidy.',
+                                id: 'Di sebelah tempat tidur, ada meja belajar kayu dan kursi. Di atas meja, saya meletakkan lampu, kamus bahasa Inggris, dan tempat pensil. Setiap pagi, saya merapikan tempat tidur dan menyapu lantai agar kamar saya tetap bersih dan rapi.'
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 'ch4',
+                    number: 'Chapter 4',
+                    title: 'My School Activities',
+                    subtitle: 'School Subjects, Class Schedules, Telling Time & Study Habits',
+                    color: 'from-purple-600 to-fuchsia-600',
+                    badgeColor: 'bg-purple-100 text-purple-700',
+                    icon: 'fa-school',
+                    objectives: [
+                        'Menyebutkan nama mata pelajaran dan hari dalam seminggu.',
+                        'Menyatakan waktu / jam pelajaran dalam bahasa Inggris (Telling Time).',
+                        'Menceritakan kebiasaan belajar (Study Habits) dan kegiatan ekstrakurikuler.'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: Simple Present Tense & Prepositions of Time',
+                        rules: [
+                            { pattern: 'On + Days of the week', example: 'We have English on Tuesday and Thursday.', note: 'Gunakan "on" sebelum nama hari.' },
+                            { pattern: 'At + Specific Time', example: 'The class starts at seven o’clock (07:00).', note: 'Gunakan "at" sebelum jam yang spesifik.' },
+                            { pattern: 'Adverbs of Frequency', example: 'always (selalu), usually (biasanya), often (sering), sometimes (kadang-kadang), never (tidak pernah).', note: 'Diletakkan sebelum kata kerja utama (contoh: I always study at night).' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '📐', cat: 'Nouns', en: 'Mathematics', id: 'Matematika', phonetic: '/ˌmæθəˈmætɪks/', ex: 'We learn geometry and algebra in Mathematics.' },
+                        { emoji: '🔬', cat: 'Nouns', en: 'Natural Sciences', id: 'Ilmu Pengetahuan Alam (IPA)', phonetic: '/ˈnætʃrəl ˈsaɪənsɪz/', ex: 'In Natural Sciences, we do fun experiments in the lab.' },
+                        { emoji: '🌍', cat: 'Nouns', en: 'Social Sciences', id: 'Ilmu Pengetahuan Sosial (IPS)', phonetic: '/ˈsəʊʃl ˈsaɪənsɪz/', ex: 'Social Sciences teaches us about history and geography.' },
+                        { emoji: '⚽', cat: 'Nouns', en: 'Physical Education', id: 'Pendidikan Jasmani (PJOK)', phonetic: '/ˈfɪzɪkl ˌedʒuˈkeɪʃn/', ex: 'Students wear sports uniforms for Physical Education.' },
+                        { emoji: '🎨', cat: 'Nouns', en: 'Art and Culture', id: 'Seni Budaya', phonetic: '/ɑːrt ənd ˈkʌltʃər/', ex: 'We practice painting and traditional music in Art and Culture.' },
+                        { emoji: '📅', cat: 'Nouns', en: 'Class schedule', id: 'Jadwal pelajaran', phonetic: '/klɑːs ˈʃedjuːl/', ex: 'Check your class schedule before packing your school bag.' },
+                        { emoji: '⛺', cat: 'Nouns', en: 'Scout', id: 'Pramuka', phonetic: '/skaʊt/', ex: 'Scout is a compulsory extracurricular activity every Wednesday.' },
+                        { emoji: '🇮🇩', cat: 'Nouns', en: 'Flag ceremony', id: 'Upacara bendera', phonetic: '/flæɡ ˈserəməni/', ex: 'We hold a flag ceremony every Monday morning.' },
+                        { emoji: '⏰', cat: 'Expressions', en: 'Half past seven', id: 'Pukul setengah delapan (07:30)', phonetic: '/hɑːf pɑːst ˈsevn/', ex: 'Our first lesson begins at half past seven.' },
+                        { emoji: '🕗', cat: 'Expressions', en: 'A quarter past eight', id: 'Pukul delapan lewat 15 (08:15)', phonetic: '/ə ˈkwɔːrtər pɑːst eɪt/', ex: 'The bell rings at a quarter past eight.' },
+                        { emoji: '🕘', cat: 'Expressions', en: 'A quarter to ten', id: 'Pukul sepuluh kurang 15 (09:45)', phonetic: '/ə ˈkwɔːrtər tə ten/', ex: 'Break time starts at a quarter to ten.' },
+                        { emoji: '📝', cat: 'Verbs', en: 'Take notes', id: 'Mencatat pelajaran', phonetic: '/teɪk nəʊts/', ex: 'Good students always take notes when the teacher explains.' },
+                        { emoji: '📖', cat: 'Verbs', en: 'Review the lesson', id: 'Mengulang pelajaran', phonetic: '/rɪˈvjuː ðə ˈlesn/', ex: 'I review the lesson for thirty minutes every evening.' },
+                        { emoji: '🙋‍♀️', cat: 'Verbs', en: 'Raise your hand', id: 'Angkat tanganmu', phonetic: '/reɪz jɔːr hænd/', ex: 'Please raise your hand before asking a question.' },
+                        { emoji: '👥', cat: 'Verbs', en: 'Discuss in groups', id: 'Berdiskusi dalam kelompok', phonetic: '/dɪˈskʌs ɪn ɡruːps/', ex: 'Let us discuss in groups to solve this puzzle.' },
+                        { emoji: '🎯', cat: 'Adjectives', en: 'Punctual', id: 'Tepat waktu', phonetic: '/ˈpʌŋktʃuəl/', ex: 'Monita is very punctual; she never comes late to school.' },
+                        { emoji: '💡', cat: 'Adjectives', en: 'Creative', id: 'Kreatif', phonetic: '/kriˈeɪtɪv/', ex: 'Our group made a creative poster for the wall magazine.' },
+                        { emoji: '🏆', cat: 'Adjectives', en: 'Active', id: 'Aktif', phonetic: '/ˈæktɪv/', ex: 'Galang is active in both Basketball and English Club.' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: Talking About Class Schedule',
+                            lines: [
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'What subjects do we have on Tuesday, Galang?', id: 'Mata pelajaran apa yang kita miliki pada hari Selasa, Galang?' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'On Tuesday, we have English at eight o’clock, followed by Natural Sciences.', id: 'Pada hari Selasa, kita ada pelajaran Bahasa Inggris pukul delapan, diikuti oleh IPA.' },
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'Awesome! English is my favorite subject. What extracurricular do you join?', id: 'Keren! Bahasa Inggris adalah pelajaran favoritku. Ekstrakurikuler apa yang kamu ikuti?' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'I join the Basketball club every Friday afternoon.', id: 'Saya ikut klub Bola Basket setiap Jumat sore.' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Sharing Good Study Habits',
+                            lines: [
+                                { speaker: 'Andre', avatar: '🧑🏽', en: 'Monita, you always get good scores in English. What is your secret?', id: 'Monita, kamu selalu mendapat nilai bagus di Bahasa Inggris. Apa rahasiamu?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'I usually study at seven in the evening and make flashcards for new words.', id: 'Saya biasanya belajar pukul tujuh malam dan membuat kartu kata untuk kosakata baru.' },
+                                { speaker: 'Andre', avatar: '🧑🏽', en: 'Do you also listen to English songs?', id: 'Apakah kamu juga mendengarkan lagu bahasa Inggris?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Yes! Listening to songs helps me learn pronunciation easily.', id: 'Ya! Mendengarkan lagu membantuku belajar pelafalan dengan mudah.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'School Life: Extracurriculars & Study Habits at SMP Merdeka',
+                        paragraphs: [
+                            {
+                                en: 'Students at SMP Merdeka join various extracurricular activities after school. Every Wednesday at half past three, many students practice Scout in the school yard. There is also an English Club, Choir, Pencak Silat, and Science Club.',
+                                id: 'Siswa di SMP Merdeka mengikuti berbagai kegiatan ekstrakurikuler sepulang sekolah. Setiap hari Rabu pukul setengah empat sore, banyak siswa berlatih Pramuka di halaman sekolah. Ada juga Klub Bahasa Inggris, Paduan Suara, Pencak Silat, dan Klub Sains.'
+                            },
+                            {
+                                en: 'Besides joining clubs, students build good study habits. They take notes neatly in class, discuss homework with friends, and review their lessons before going to sleep.',
+                                id: 'Selain mengikuti klub, siswa membangun kebiasaan belajar yang baik. Mereka mencatat dengan rapi di kelas, mendiskusikan PR dengan teman, dan mengulang pelajaran sebelum tidur.'
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 'ch5',
+                    number: 'Chapter 5',
+                    title: 'This Is My School',
+                    subtitle: 'School Facilities, Giving Directions, School Rules & Descriptive Text',
+                    color: 'from-cyan-600 to-blue-700',
+                    badgeColor: 'bg-cyan-100 text-cyan-700',
+                    icon: 'fa-building-columns',
+                    objectives: [
+                        'Mengenal nama ruangan dan fasilitas di lingkungan sekolah.',
+                        'Menanyakan dan memberi petunjuk arah menuju suatu ruangan (Asking & Giving Directions).',
+                        'Memahami aturan sekolah (School Rules) menggunakan must / must not.'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: Giving Directions & School Rules (Must / Must Not)',
+                        rules: [
+                            { pattern: 'Giving Directions', example: 'Go straight ahead. / Turn left. / Turn right. / It is across from the library.', note: 'Digunakan untuk menunjukkan arah jalan di sekolah.' },
+                            { pattern: 'Must + Verb 1 (Keharusan)', example: 'Students must wear a neat school uniform.', note: 'Menyatakan aturan yang wajib dipatuhi.' },
+                            { pattern: 'Must not (Mustn’t) + Verb 1 (Larangan)', example: 'You must not make noise in the library.', note: 'Menyatakan hal yang dilarang keras dilakukan.' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '📚', cat: 'Nouns', en: 'School library', id: 'Perpustakaan sekolah', phonetic: '/skuːl ˈlaɪbrəri/', ex: 'We can borrow storybooks and encyclopedias from the school library.' },
+                        { emoji: '🧪', cat: 'Nouns', en: 'Science laboratory', id: 'Laboratorium IPA', phonetic: '/ˈsaɪəns ləˈbɒrətri/', ex: 'The science laboratory has microscopes and test tubes.' },
+                        { emoji: '🏥', cat: 'Nouns', en: 'School clinic (UKS)', id: 'Ruang kesehatan sekolah', phonetic: '/skuːl ˈklɪnɪk/', ex: 'If you feel dizzy, take a rest in the school clinic.' },
+                        { emoji: '👩‍🏫', cat: 'Nouns', en: 'Teachers’ room', id: 'Ruang guru', phonetic: '/ˈtiːtʃərz ruːm/', ex: 'Please submit the assignment books to the teachers’ room.' },
+                        { emoji: '🕌', cat: 'Nouns', en: 'Prayer room', id: 'Musala / tempat ibadah', phonetic: '/preər ruːm/', ex: 'Students pray together in the prayer room at noon.' },
+                        { emoji: '🏀', cat: 'Nouns', en: 'School yard', id: 'Lapangan / halaman sekolah', phonetic: '/skuːl jɑːrd/', ex: 'Our school yard is wide and surrounded by shady trees.' },
+                        { emoji: '🍱', cat: 'Nouns', en: 'Canteen', id: 'Kantin sekolah', phonetic: '/kænˈtiːn/', ex: 'The canteen sells healthy snacks and fresh drinks.' },
+                        { emoji: '⬆️', cat: 'Expressions', en: 'Go straight ahead', id: 'Jalan lurus ke depan', phonetic: '/ɡəʊ streɪt əˈhed/', ex: 'Go straight ahead along this corridor until you see the stairs.' },
+                        { emoji: '⬅️', cat: 'Expressions', en: 'Turn left', id: 'Belok kiri', phonetic: '/tɜːrn left/', ex: 'Walk past the canteen and turn left.' },
+                        { emoji: '➡️', cat: 'Expressions', en: 'Turn right', id: 'Belok kanan', phonetic: '/tɜːrn raɪt/', ex: 'Turn right at the corner; the computer lab is on your right.' },
+                        { emoji: '↔️', cat: 'Expressions', en: 'Across from', id: 'Di seberang', phonetic: '/əˈkrɒs frɒm/', ex: 'The principal’s office is across from the school garden.' },
+                        { emoji: '🤫', cat: 'Verbs', en: 'Keep quiet', id: 'Menjaga ketenangan / diam', phonetic: '/kiːp ˈkwaɪət/', ex: 'Visitors must keep quiet inside the library.' },
+                        { emoji: '🗑️', cat: 'Verbs', en: 'Throw rubbish in the bin', id: 'Membuang sampah di tempatnya', phonetic: '/θrəʊ ˈrʌbɪʃ ɪn ðə bɪn/', ex: 'Always throw rubbish in the bin to keep our school clean.' },
+                        { emoji: '👔', cat: 'Verbs', en: 'Wear a uniform', id: 'Memakai seragam', phonetic: '/weər ə ˈjuːnɪfɔːrm/', ex: 'All students must wear a complete uniform on Monday.' },
+                        { emoji: '🌳', cat: 'Adjectives', en: 'Shady and green', id: 'Rindang dan hijau', phonetic: '/ˈʃeɪdi ənd ɡriːn/', ex: 'SMP Merdeka has a shady and green environment.' },
+                        { emoji: '🏛️', cat: 'Adjectives', en: 'Spacious', id: 'Luas dan lega', phonetic: '/ˈspeɪʃəs/', ex: 'Our school hall is spacious enough for five hundred people.' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: Asking Directions to the Library',
+                            lines: [
+                                { speaker: 'New Student', avatar: '🧑🏽', en: 'Excuse me, Galang. Could you tell me where the school library is?', id: 'Permisi, Galang. Bisakah kamu memberitahu di mana perpustakaan sekolah?' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Of course! From here, go straight ahead past the teachers’ room.', id: 'Tentu saja! Dari sini, jalan lurus saja melewati ruang guru.' },
+                                { speaker: 'New Student', avatar: '🧑🏽', en: 'Okay, and then?', id: 'Baik, lalu ke mana?' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Turn right at the garden. The library is next to the science laboratory.', id: 'Belok kanan di taman. Perpustakaannya berada di sebelah laboratorium IPA.' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Library Rules',
+                            lines: [
+                                { speaker: 'Librarian', avatar: '👩‍🏫', en: 'Welcome to the library, girls. Please remember our library rules.', id: 'Selamat datang di perpustakaan, anak-anak. Tolong ingat aturan perpustakaan kita.' },
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'Yes, Ma’am. We must keep quiet and must not bring food or drinks inside.', id: 'Ya, Bu. Kita harus menjaga ketenangan dan tidak boleh membawa makanan atau minuman ke dalam.' },
+                                { speaker: 'Librarian', avatar: '👩‍🏫', en: 'That is right. Also, please return the books on time after reading.', id: 'Benar sekali. Juga, tolong kembalikan buku tepat waktu setelah membaca.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'Descriptive Text: Welcome to SMP Merdeka!',
+                        paragraphs: [
+                            {
+                                en: 'SMP Merdeka is a clean, shady, and friendly school. When you enter the main gate, you will see a spacious school yard where students have the flag ceremony and play sports. Across from the yard is the teachers’ room and the principal’s office.',
+                                id: 'SMP Merdeka adalah sekolah yang bersih, rindang, dan ramah. Ketika kamu memasuki gerbang utama, kamu akan melihat halaman sekolah yang luas tempat siswa mengadakan upacara bendera dan berolahraga. Di seberang lapangan terdapat ruang guru dan ruang kepala sekolah.'
+                            },
+                            {
+                                en: 'On the second floor, there are twenty-one classrooms, a modern computer laboratory, and a cozy library. Every student follows the school rules: they arrive on time, wear neat uniforms, and throw rubbish in the bin.',
+                                id: 'Di lantai dua, terdapat dua puluh satu ruang kelas, laboratorium komputer modern, dan perpustakaan yang nyaman. Setiap siswa mematuhi peraturan sekolah: mereka datang tepat waktu, memakai seragam rapi, dan membuang sampah di tempatnya.'
+                            }
+                        ]
+                    }
+                },
+                {
+                    id: 'ch6',
+                    number: 'Chapter 6',
+                    title: 'Let’s Celebrate!',
+                    subtitle: 'Special Days, School Events, Invitations & Greeting Cards',
+                    color: 'from-rose-600 to-pink-600',
+                    badgeColor: 'bg-rose-100 text-rose-700',
+                    icon: 'fa-cake-candles',
+                    objectives: [
+                        'Mengenal hari-hari besar nasional dan perayaan sekolah (Special Days & Events).',
+                        'Membuat dan merespons undangan sederhana (Invitations).',
+                        'Menulis ucapan selamat pada kartu ucapan (Greeting Cards).'
+                    ],
+                    grammar: {
+                        title: 'Grammar Corner: Future Plans (Will / Going to) & Inviting Phrases',
+                        rules: [
+                            { pattern: 'Would you like to + Verb 1...?', example: 'Would you like to come to my birthday party?', note: 'Cara sopan untuk mengundang seseorang.' },
+                            { pattern: 'We will + Verb 1', example: 'We will decorate the classroom tomorrow.', note: 'Menyatakan rencana acara yang akan datang.' },
+                            { pattern: 'Wishing Expressions', example: 'Congratulations on winning! / Happy Independence Day! / Best wishes!', note: 'Ungkapan doa dan selamat pada kartu ucapan.' }
+                        ]
+                    },
+                    vocabulary: [
+                        { emoji: '🇮🇩', cat: 'Nouns', en: 'Independence Day', id: 'Hari Kemerdekaan', phonetic: '/ˌɪndɪˈpendəns deɪ/', ex: 'We celebrate Indonesian Independence Day on August 17th.' },
+                        { emoji: '👩‍🏫', cat: 'Nouns', en: 'Teachers’ Day', id: 'Hari Guru', phonetic: '/ˈtiːtʃərz deɪ/', ex: 'Students give flowers and cards on National Teachers’ Day.' },
+                        { emoji: '🌍', cat: 'Nouns', en: 'Earth Day', id: 'Hari Bumi', phonetic: '/ɜːrθ deɪ/', ex: 'On Earth Day, we plant trees around our school.' },
+                        { emoji: '✉️', cat: 'Nouns', en: 'Invitation card', id: 'Kartu undangan', phonetic: '/ˌɪnvɪˈteɪʃn kɑːrd/', ex: 'Monita sent an invitation card for her birthday party.' },
+                        { emoji: '🎈', cat: 'Nouns', en: 'Decoration', id: 'Dekorasi / hiasan', phonetic: '/ˌdekəˈreɪʃn/', ex: 'The red and white balloons make a great decoration.' },
+                        { emoji: '🏆', cat: 'Nouns', en: 'Traditional games', id: 'Permainan tradisional', phonetic: '/trəˈdɪʃənl ɡeɪmz/', ex: 'Sack race and tug of war are exciting traditional games.' },
+                        { emoji: '🎤', cat: 'Nouns', en: 'Singing contest', id: 'Lomba menyanyi', phonetic: '/ˈsɪŋɪŋ ˈkɒntest/', ex: 'Pipit won first place in the school singing contest.' },
+                        { emoji: '🎉', cat: 'Expressions', en: 'Congratulations!', id: 'Selamat!', phonetic: '/kənˌɡrætʃuˈleɪʃnz/', ex: 'Congratulations on your graduation, brother!' },
+                        { emoji: '🎂', cat: 'Expressions', en: 'Wishing you all the best', id: 'Mendoakan yang terbaik untukmu', phonetic: '/ˈwɪʃɪŋ juː ɔːl ðə best/', ex: 'Happy Birthday, Andre! Wishing you all the best.' },
+                        { emoji: '💌', cat: 'Expressions', en: 'Would you like to come?', id: 'Maukah kamu datang?', phonetic: '/wʊd juː laɪk tə kʌm/', ex: 'We are having a class party. Would you like to come?' },
+                        { emoji: '🎊', cat: 'Verbs', en: 'Celebrate', id: 'Merayakan', phonetic: '/ˈselɪbreɪt/', ex: 'How do you celebrate New Year with your family?' },
+                        { emoji: '🎀', cat: 'Verbs', en: 'Decorate', id: 'Menghias', phonetic: '/ˈdekəreɪt/', ex: 'Let us decorate the stage with colorful ribbons.' },
+                        { emoji: '🌱', cat: 'Verbs', en: 'Plant trees', id: 'Menanam pohon', phonetic: '/plɑːnt triːz/', ex: 'Students plant trees to celebrate World Environment Day.' },
+                        { emoji: '🎁', cat: 'Verbs', en: 'Exchange gifts', id: 'Bertukar kado', phonetic: '/ɪksˈtʃeɪndʒ ɡɪfts/', ex: 'At the end of the party, we exchange small gifts.' },
+                        { emoji: '🥳', cat: 'Adjectives', en: 'Festive', id: 'Meriah', phonetic: '/ˈfestɪv/', ex: 'The school festival looks very lively and festive.' },
+                        { emoji: '🌟', cat: 'Adjectives', en: 'Memorable', id: 'Tak terlupakan', phonetic: '/ˈmemərəbl/', ex: 'Winning the futsal trophy was a memorable moment.' }
+                    ],
+                    dialogues: [
+                        {
+                            title: 'Dialogue 1: Planning Independence Day Celebration',
+                            lines: [
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Next week is August seventeenth! What events will our class join?', id: 'Minggu depan tanggal tujuh belas Agustus! Acara apa yang akan kelas kita ikuti?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'We will join the sack race, tug of war, and classroom decoration contest!', id: 'Kita akan ikut balap karung, tarik tambang, dan lomba menghias kelas!' },
+                                { speaker: 'Andre', avatar: '🧑🏽', en: 'Let us decorate our classroom with red and white paper chains tomorrow.', id: 'Ayo kita hias kelas kita dengan rantai kertas merah putih besok.' },
+                                { speaker: 'Galang', avatar: '👦🏽', en: 'Great idea! I will bring glue, scissors, and colorful ribbons.', id: 'Ide bagus! Saya akan membawa lem, gunting, dan pita warna-warni.' }
+                            ]
+                        },
+                        {
+                            title: 'Dialogue 2: Birthday Invitation',
+                            lines: [
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'Hi, Monita! This Saturday is my thirteenth birthday. Would you like to come to my house?', id: 'Hai, Monita! Sabtu ini ulang tahunku yang ketiga belas. Maukah kamu datang ke rumahku?' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Happy early birthday, Pipit! What time does the party start?', id: 'Selamat ulang tahun lebih awal, Pipit! Pukul berapa pestanya mulai?' },
+                                { speaker: 'Pipit', avatar: '🧕🏽', en: 'It starts at four o’clock in the afternoon. Here is the invitation card.', id: 'Dimulai pukul empat sore. Ini kartu undangannya.' },
+                                { speaker: 'Monita', avatar: '👧🏻', en: 'Thank you so much! I will definitely come.', id: 'Terima kasih banyak! Saya pasti akan datang.' }
+                            ]
+                        }
+                    ],
+                    reading: {
+                        title: 'Greeting Card & Event: National Teachers’ Day at School',
+                        paragraphs: [
+                            {
+                                en: 'Every November 25th, students at SMP Merdeka celebrate National Teachers’ Day. In the morning, students prepare a special surprise in each classroom. They decorate the whiteboard with colorful drawings and write heartfelt greeting cards.',
+                                id: 'Setiap tanggal 25 November, siswa di SMP Merdeka merayakan Hari Guru Nasional. Di pagi hari, siswa menyiapkan kejutan spesial di setiap ruang kelas. Mereka menghias papan tulis dengan gambar warna-warni dan menulis kartu ucapan yang tulus.'
+                            },
+                            {
+                                en: 'One card says: "Dear Mrs. Sari, thank you for teaching us with patience and kindness. You inspire us to be creative and diligent students. Happy Teachers’ Day! Wishing you good health and happiness always."',
+                                id: 'Salah satu kartu bertuliskan: "Yth. Ibu Sari, terima kasih telah mengajar kami dengan penuh kesabaran dan kebaikan. Ibu menginspirasi kami menjadi siswa yang kreatif dan rajin. Selamat Hari Guru! Semoga Ibu selalu sehat dan bahagia."'
+                            }
+                        ]
+                    }
+                }
+            ],
+
+            // =====================================================================
+            // 2. BANK LATIHAN INTERAKTIF BERSUARA (4 MODE, 52 POIN TOTAL)
+            // =====================================================================
+            audioExercises: {
+                // MODE 1: 18 Soal Listening Comprehension (3 soal per bab)
+                listeningMCQ: [
+                    // Chapter 1
+                    {
+                        id: 'q1', chapter: 'Chapter 1',
+                        audioText: 'Hello! My name is Galang. My hobby is fishing and riding a bicycle.',
+                        question: 'Dengarkan audio! Apa hobi Galang berdasarkan rekaman suara tersebut?',
+                        options: ['Memasak dan membaca buku', 'Memancing dan mengendarai sepeda', 'Bermain sepak bola dan berenang', 'Mendengarkan musik dan menggambar'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "My hobby is fishing and riding a bicycle" (Hobi saya memancing dan mengendarai sepeda).'
+                    },
+                    {
+                        id: 'q2', chapter: 'Chapter 1',
+                        audioText: 'Everyone likes Pipit because she is very friendly and helpful.',
+                        question: 'Mengapa semua orang menyukai Pipit menurut audio?',
+                        options: ['Karena dia sangat tinggi dan kurus', 'Karena dia ramah dan suka menolong', 'Karena dia suka memancing', 'Karena dia berasal dari Bandung'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "...because she is very friendly and helpful" (ramah dan suka menolong).'
+                    },
+                    {
+                        id: 'q3', chapter: 'Chapter 1',
+                        audioText: 'My elder brother is fifteen years old and he studies at senior high school.',
+                        question: 'Berapa umur kakak laki-laki pembicara dalam audio?',
+                        options: ['12 tahun (twelve years old)', '13 tahun (thirteen years old)', '15 tahun (fifteen years old)', '17 tahun (seventeen years old)'],
+                        correctIndex: 2,
+                        explanation: 'Audio menyebutkan: "My elder brother is fifteen years old" (lima belas tahun).'
+                    },
+                    // Chapter 2
+                    {
+                        id: 'q4', chapter: 'Chapter 2',
+                        audioText: 'I love banana fritters because they are sweet and crunchy.',
+                        question: 'Bagaimana rasa dan tekstur pisang goreng (banana fritters) yang disebutkan dalam audio?',
+                        options: ['Pedas dan asin (Spicy and salty)', 'Asam dan pahit (Sour and bitter)', 'Manis dan renyah (Sweet and crunchy)', 'Dingin dan lembut (Cold and soft)'],
+                        correctIndex: 2,
+                        explanation: 'Audio menyebutkan: "...because they are sweet and crunchy" (manis dan renyah).'
+                    },
+                    {
+                        id: 'q5', chapter: 'Chapter 2',
+                        audioText: 'First, put the tea bag and two teaspoons of sugar into a glass.',
+                        question: 'Berapa banyak gula yang dimasukkan ke dalam gelas pada langkah pertama?',
+                        options: ['One teaspoon (Satu sendok teh)', 'Two teaspoons (Dua sendok teh)', 'Three tablespoons (Tiga sendok makan)', 'Half a cup (Setengah cangkir)'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "two teaspoons of sugar" (dua sendok teh gula).'
+                    },
+                    {
+                        id: 'q6', chapter: 'Chapter 2',
+                        audioText: 'Please slice the onions thinly and fry them in a frying pan.',
+                        question: 'Apa instruksi memasak yang terdengar pada audio?',
+                        options: ['Rebus mi selama tiga menit', 'Iris tipis bawang dan goreng di wajan', 'Tuangkan air dingin ke gelas', 'Campurkan garam dan merica'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "Please slice the onions thinly and fry them in a frying pan."'
+                    },
+                    // Chapter 3
+                    {
+                        id: 'q7', chapter: 'Chapter 3',
+                        audioText: 'The house keys are under the magazine, next to the television.',
+                        question: 'Di manakah letak kunci rumah menurut rekaman suara?',
+                        options: ['Di dalam tas ibu (In mother’s bag)', 'Di atas tempat tidur (On the bed)', 'Di bawah majalah, di sebelah televisi', 'Di dapur dekat kompor'],
+                        correctIndex: 2,
+                        explanation: 'Audio menyebutkan: "under the magazine, next to the television".'
+                    },
+                    {
+                        id: 'q8', chapter: 'Chapter 3',
+                        audioText: 'Every morning, Sinta uses a broom to sweep the living room floor.',
+                        question: 'Apa yang dilakukan Sinta setiap pagi menurut audio?',
+                        options: ['Mencuci piring di dapur', 'Menyapu lantai ruang tamu', 'Merapikan tempat tidur', 'Membuang sampah ke luar'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "...uses a broom to sweep the living room floor."'
+                    },
+                    {
+                        id: 'q9', chapter: 'Chapter 3',
+                        audioText: 'There are two soft pillows and a warm blanket on my bed.',
+                        question: 'Benda apa saja yang ada di atas tempat tidur berdasarkan audio?',
+                        options: ['Satu lampu dan buku kamus', 'Dua bantal empuk dan selimut hangat', 'Kompor gas dan kulkas', 'Jam dinding dan tas sekolah'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "two soft pillows and a warm blanket on my bed."'
+                    },
+                    // Chapter 4
+                    {
+                        id: 'q10', chapter: 'Chapter 4',
+                        audioText: 'On Tuesday, we have English at eight o’clock, followed by Natural Sciences.',
+                        question: 'Pelajaran apa yang berlangsung setelah Bahasa Inggris pada hari Selasa?',
+                        options: ['Mathematics (Matematika)', 'Natural Sciences (IPA)', 'Physical Education (PJOK)', 'Social Sciences (IPS)'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "...followed by Natural Sciences" (diikuti oleh IPA).'
+                    },
+                    {
+                        id: 'q11', chapter: 'Chapter 4',
+                        audioText: 'Our first lesson begins at half past seven in the morning.',
+                        question: 'Pukul berapakah pelajaran pertama dimulai?',
+                        options: ['07:00 (Seven o’clock)', '07:15 (A quarter past seven)', '07:30 (Half past seven)', '08:30 (Half past eight)'],
+                        correctIndex: 2,
+                        explanation: '"Half past seven" berarti pukul 07:30 (setengah delapan).'
+                    },
+                    {
+                        id: 'q12', chapter: 'Chapter 4',
+                        audioText: 'Every Wednesday, many students practice Scout in the school yard.',
+                        question: 'Kapan dan di mana siswa berlatih Pramuka (Scout)?',
+                        options: ['Setiap Senin di perpustakaan', 'Setiap Jumat di ruang kelas', 'Setiap Rabu di halaman sekolah', 'Setiap Sabtu di kantin'],
+                        correctIndex: 2,
+                        explanation: 'Audio menyebutkan: "Every Wednesday, many students practice Scout in the school yard."'
+                    },
+                    // Chapter 5
+                    {
+                        id: 'q13', chapter: 'Chapter 5',
+                        audioText: 'Go straight ahead past the canteen, then turn right. The library is next to the lab.',
+                        question: 'Ke arah mana kamu harus berbelok setelah melewati kantin untuk menuju perpustakaan?',
+                        options: ['Belok kiri (Turn left)', 'Belok kanan (Turn right)', 'Putar balik (Turn around)', 'Naik ke lantai tiga'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "...past the canteen, then turn right."'
+                    },
+                    {
+                        id: 'q14', chapter: 'Chapter 5',
+                        audioText: 'Visitors must keep quiet and must not bring food into the library.',
+                        question: 'Apa peraturan perpustakaan yang disebutkan dalam audio?',
+                        options: ['Boleh makan siang di dalam', 'Harus tenang dan dilarang membawa makanan', 'Harus berlari di koridor', 'Boleh meminjam 20 buku sekaligus'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "must keep quiet and must not bring food into the library."'
+                    },
+                    {
+                        id: 'q15', chapter: 'Chapter 5',
+                        audioText: 'If you feel sick or dizzy at school, you can take a rest in the school clinic.',
+                        question: 'Ke mana siswa harus pergi jika merasa pusing atau sakit di sekolah?',
+                        options: ['Ke ruang guru (Teachers’ room)', 'Ke kantin (Canteen)', 'Ke ruang UKS / klinik sekolah (School clinic)', 'Ke lapangan olahraga (School yard)'],
+                        correctIndex: 2,
+                        explanation: 'Audio menyebutkan: "...take a rest in the school clinic."'
+                    },
+                    // Chapter 6
+                    {
+                        id: 'q16', chapter: 'Chapter 6',
+                        audioText: 'We celebrate Indonesian Independence Day on August seventeenth with traditional games.',
+                        question: 'Dengan cara apa Hari Kemerdekaan Indonesia dirayakan menurut audio?',
+                        options: ['Dengan permainan tradisional (Traditional games)', 'Dengan menanam pohon di hutan', 'Dengan ujian akhir semester', 'Dengan bertukar kartu lebaran'],
+                        correctIndex: 0,
+                        explanation: 'Audio menyebutkan: "...on August seventeenth with traditional games."'
+                    },
+                    {
+                        id: 'q17', chapter: 'Chapter 6',
+                        audioText: 'On Earth Day, students plant trees around the school garden.',
+                        question: 'Kegiatan apa yang dilakukan siswa pada Hari Bumi (Earth Day)?',
+                        options: ['Menghias kue ulang tahun', 'Menanam pohon di sekitar taman sekolah', 'Mengikuti lomba balap karung', 'Membersihkan laboratorium'],
+                        correctIndex: 1,
+                        explanation: 'Audio menyebutkan: "On Earth Day, students plant trees around the school garden."'
+                    },
+                    {
+                        id: 'q18', chapter: 'Chapter 6',
+                        audioText: 'Congratulations on winning first place in the English singing contest!',
+                        question: 'Ucapan selamat tersebut ditujukan untuk pencapaian apa?',
+                        options: ['Juara 1 lomba menyanyi bahasa Inggris', 'Ulang tahun ke-13', 'Kelulusan sekolah dasar', 'Pindah ke rumah baru'],
+                        correctIndex: 0,
+                        explanation: 'Audio menyebutkan: "...winning first place in the English singing contest!"'
+                    }
+                ],
+
+                // MODE 2: 12 Soal Dictation & Spelling (2 soal per bab)
+                dictation: [
+                    { id: 'd1', chapter: 'Chapter 1', hint: 'Sapaan saat pertama kali bertemu seseorang (4 kata)', targetText: 'Nice to meet you', translation: 'Senang bertemu denganmu' },
+                    { id: 'd2', chapter: 'Chapter 1', hint: 'Sifat seseorang yang ramah (1 kata, 8 huruf)', targetText: 'Friendly', translation: 'Ramah' },
+                    { id: 'd3', chapter: 'Chapter 2', hint: 'Makanan khas Indonesia yang populer (2 kata)', targetText: 'Fried rice', translation: 'Nasi goreng' },
+                    { id: 'd4', chapter: 'Chapter 2', hint: 'Rasa makanan seperti kerupuk yang renyah (1 kata, 7 huruf)', targetText: 'Crunchy', translation: 'Renyah / garing' },
+                    { id: 'd5', chapter: 'Chapter 3', hint: 'Ruangan tempat keluarga menonton TV (2 kata)', targetText: 'Living room', translation: 'Ruang tamu / keluarga' },
+                    { id: 'd6', chapter: 'Chapter 3', hint: 'Posisi benda di bawah meja (3 kata)', targetText: 'Under the table', translation: 'Di bawah meja' },
+                    { id: 'd7', chapter: 'Chapter 4', hint: 'Kegiatan upacara di hari Senin (2 kata)', targetText: 'Flag ceremony', translation: 'Upacara bendera' },
+                    { id: 'd8', chapter: 'Chapter 4', hint: 'Mata pelajaran Ilmu Pengetahuan Alam (2 kata)', targetText: 'Natural Sciences', translation: 'Ilmu Pengetahuan Alam (IPA)' },
+                    { id: 'd9', chapter: 'Chapter 5', hint: 'Petunjuk arah jalan lurus ke depan (3 kata)', targetText: 'Go straight ahead', translation: 'Jalan lurus ke depan' },
+                    { id: 'd10', chapter: 'Chapter 5', hint: 'Tempat meminjam dan membaca buku di sekolah (2 kata)', targetText: 'School library', translation: 'Perpustakaan sekolah' },
+                    { id: 'd11', chapter: 'Chapter 6', hint: 'Kata ucapan selamat dalam bahasa Inggris (1 kata, 15 huruf)', targetText: 'Congratulations', translation: 'Selamat!' },
+                    { id: 'd12', chapter: 'Chapter 6', hint: 'Perayaan tanggal 17 Agustus (2 kata)', targetText: 'Independence Day', translation: 'Hari Kemerdekaan' }
+                ],
+
+                // MODE 3: Listen & Match (2 Set x 6 Pasangan = 12 Poin)
+                matchingSets: [
+                    {
+                        id: 'mset1',
+                        title: 'Set 1: Kosakata Kehidupan Sehari-hari (Bab 1–3)',
+                        chapter: 'Chapter 1–3',
+                        pairs: [
+                            { id: 'm1', en: 'Younger sister', idText: 'Adik perempuan', emoji: '👧' },
+                            { id: 'm2', en: 'Banana fritters', idText: 'Pisang goreng', emoji: '🍌' },
+                            { id: 'm3', en: 'Stir well', idText: 'Aduk rata', emoji: '🥣' },
+                            { id: 'm4', en: 'Sweep the floor', idText: 'Menyapu lantai', emoji: '🧹' },
+                            { id: 'm5', en: 'Behind the door', idText: 'Di belakang pintu', emoji: '🚪' },
+                            { id: 'm6', en: 'Cheerful', idText: 'Ceria', emoji: '😄' }
+                        ]
+                    },
+                    {
+                        id: 'mset2',
+                        title: 'Set 2: Aktivitas Sekolah & Perayaan (Bab 4–6)',
+                        chapter: 'Chapter 4–6',
+                        pairs: [
+                            { id: 'm7', en: 'Half past seven', idText: 'Pukul 07:30', emoji: '⏰' },
+                            { id: 'm8', en: 'Take notes', idText: 'Mencatat pelajaran', emoji: '📝' },
+                            { id: 'm9', en: 'Turn left', idText: 'Belok kiri', emoji: '⬅️' },
+                            { id: 'm10', en: 'Keep quiet', idText: 'Menjaga ketenangan', emoji: '🤫' },
+                            { id: 'm11', en: 'Plant trees', idText: 'Menanam pohon', emoji: '🌱' },
+                            { id: 'm12', en: 'Invitation card', idText: 'Kartu undangan', emoji: '✉️' }
+                        ]
+                    }
+                ],
+
+                // MODE 4: Sentence Builder / Susun Kata dengan Panduan Suara (10 Soal = 10 Poin)
+                sentenceBuilder: [
+                    { id: 's1', chapter: 'Chapter 1', target: 'My hobby is fishing and cycling', words: ['cycling', 'My', 'and', 'hobby', 'fishing', 'is'], translation: 'Hobi saya memancing dan bersepeda.' },
+                    { id: 's2', chapter: 'Chapter 1', target: 'I am a seventh grade student', words: ['student', 'I', 'grade', 'am', 'seventh', 'a'], translation: 'Saya adalah siswa kelas tujuh.' },
+                    { id: 's3', chapter: 'Chapter 2', target: 'Pour hot water into the glass', words: ['glass', 'Pour', 'the', 'water', 'into', 'hot'], translation: 'Tuangkan air panas ke dalam gelas.' },
+                    { id: 's4', chapter: 'Chapter 2', target: 'Fried rice is sweet and spicy', words: ['spicy', 'Fried', 'and', 'is', 'rice', 'sweet'], translation: 'Nasi goreng itu manis dan pedas.' },
+                    { id: 's5', chapter: 'Chapter 3', target: 'The keys are under the magazine', words: ['magazine', 'The', 'under', 'are', 'the', 'keys'], translation: 'Kunci-kunci itu ada di bawah majalah.' },
+                    { id: 's6', chapter: 'Chapter 3', target: 'There are two pillows on my bed', words: ['bed', 'There', 'pillows', 'are', 'my', 'two', 'on'], translation: 'Ada dua bantal di atas tempat tidurku.' },
+                    { id: 's7', chapter: 'Chapter 4', target: 'We have English on Tuesday morning', words: ['morning', 'We', 'Tuesday', 'English', 'have', 'on'], translation: 'Kami ada pelajaran Bahasa Inggris pada Selasa pagi.' },
+                    { id: 's8', chapter: 'Chapter 5', target: 'Go straight ahead and turn left', words: ['left', 'Go', 'and', 'ahead', 'turn', 'straight'], translation: 'Jalan lurus ke depan dan belok kiri.' },
+                    { id: 's9', chapter: 'Chapter 5', target: 'Students must wear a neat uniform', words: ['uniform', 'Students', 'a', 'wear', 'neat', 'must'], translation: 'Siswa harus memakai seragam yang rapi.' },
+                    { id: 's10', chapter: 'Chapter 6', target: 'We will decorate the classroom tomorrow', words: ['tomorrow', 'We', 'classroom', 'decorate', 'the', 'will'], translation: 'Kita akan menghias ruang kelas besok.' }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 2. STATE MANAGEMENT & AUDIO ENGINE (WEB SPEECH API & WEB AUDIO API)
+        // =========================================================================
+        let currentTab = 'ch1';
+        let speechRate = 1.0;
+        let voiceAccent = 'en-US';
+        let showTranslations = true;
+        let vocabFilterCat = 'All';
+        let vocabSearchQuery = '';
+        let quizFilterChapter = 'All';
+        let activeQuizMode = 'mcq'; // 'mcq', 'dictation', 'match', 'builder'
+
+        // Saved User Progress (persisted in localStorage)
+        let userAnswersMCQ = {};       // { q1: 1, ... }
+        let userAnswersDictation = {}; // { d1: true, ... }
+        let matchedPairs = {};         // { m1: true, ... }
+        let selectedMatchAudio = null; // e.g., 'm1'
+        let builderProgress = {};      // { s1: { selected: ['My', ...], solved: true } }
+        let activeSpeakButton = null;
+        let dialoguePlayToken = 0;
+
+        function loadProgressFromStorage() {
+            try {
+                const saved = localStorage.getItem('eng7_ebook_progress_v2');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    userAnswersMCQ = parsed.mcq || {};
+                    userAnswersDictation = parsed.dictation || {};
+                    matchedPairs = parsed.matched || {};
+                    builderProgress = parsed.builder || {};
+                }
+            } catch (e) {}
+        }
+
+        function saveProgressToStorage() {
+            try {
+                localStorage.setItem('eng7_ebook_progress_v2', JSON.stringify({
+                    mcq: userAnswersMCQ,
+                    dictation: userAnswersDictation,
+                    matched: matchedPairs,
+                    builder: builderProgress
+                }));
+            } catch (e) {}
+        }
+
+        // Initialize Speech Synthesis
+        const synth = window.speechSynthesis;
+        let preferredVoice = null;
+
+        function loadVoices() {
+            if (!synth) return;
+            const voices = synth.getVoices();
+            preferredVoice = voices.find(v => v.lang === voiceAccent && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha') || v.name.includes('Daniel')))
+                          || voices.find(v => v.lang === voiceAccent)
+                          || voices.find(v => v.lang.startsWith('en'));
+            
+            const badge = document.getElementById('tts-status-badge');
+            if (badge) {
+                if (voices.length > 0) {
+                    badge.textContent = preferredVoice ? `Aktif (${preferredVoice.lang})` : `Aktif (${voiceAccent})`;
+                } else {
+                    badge.textContent = 'Default Browser';
+                }
+            }
+        }
+
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        function setVoiceAccent(accent) {
+            voiceAccent = accent;
+            loadVoices();
+            speakEnglish('Hello! Let us learn English together.');
+            showToast(`Aksen suara diubah ke ${accent === 'en-US' ? 'US English 🇺🇸' : 'UK English 🇬🇧'}`, 'info');
+        }
+
+        function speakEnglish(text, btnElement = null, customRate = null, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda tidak mendukung fitur Text-to-Speech.', 'error');
+                return;
+            }
+
+            synth.cancel();
+            if (activeSpeakButton) {
+                activeSpeakButton.classList.remove('speaking-pulse', 'ring-2', 'ring-indigo-400');
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = voiceAccent;
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+            utterance.rate = customRate !== null ? customRate : speechRate;
+            utterance.pitch = 1.0;
+
+            if (btnElement) {
+                activeSpeakButton = btnElement;
+                btnElement.classList.add('speaking-pulse', 'ring-2', 'ring-indigo-400');
+            }
+
+            utterance.onend = () => {
+                if (btnElement) {
+                    btnElement.classList.remove('speaking-pulse', 'ring-2', 'ring-indigo-400');
+                }
+                activeSpeakButton = null;
+                if (onEndCallback) onEndCallback();
+            };
+
+            utterance.onerror = () => {
+                if (btnElement) {
+                    btnElement.classList.remove('speaking-pulse', 'ring-2', 'ring-indigo-400');
+                }
+                activeSpeakButton = null;
+            };
+
+            synth.speak(utterance);
+        }
+
+        function stopSpeech() {
+            dialoguePlayToken++;
+            if (synth) synth.cancel();
+            if (activeSpeakButton) {
+                activeSpeakButton.classList.remove('speaking-pulse', 'ring-2', 'ring-indigo-400');
+                activeSpeakButton = null;
+            }
+            document.querySelectorAll('.dialogue-line-card').forEach(el => {
+                el.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50');
+            });
+        }
+
+        // Play Dialogue Line by Line with Visual Highlight
+        function playDialogueSequence(chapterId, dialogueIndex) {
+            const ch = bookData.chapters.find(c => c.id === chapterId);
+            if (!ch || !ch.dialogues[dialogueIndex]) return;
+
+            stopSpeech();
+            const token = ++dialoguePlayToken;
+            const lines = ch.dialogues[dialogueIndex].lines;
+
+            function playLine(idx) {
+                if (token !== dialoguePlayToken || idx >= lines.length) {
+                    document.querySelectorAll('.dialogue-line-card').forEach(el => {
+                        el.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50');
+                    });
+                    return;
+                }
+
+                document.querySelectorAll('.dialogue-line-card').forEach(el => {
+                    el.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50');
+                });
+                const card = document.getElementById(`dlg-${dialogueIndex}-line-${idx}`);
+                if (card) {
+                    card.classList.add('ring-2', 'ring-amber-400', 'bg-amber-50');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                speakEnglish(lines[idx].en, null, null, () => {
+                    setTimeout(() => playLine(idx + 1), 350);
+                });
+            }
+
+            playLine(0);
+        }
+
+        function playSoundEffect(type) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+                    osc.start(now);
+                    osc.stop(now + 0.42);
+                } else if (type === 'wrong') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(290, now);
+                    osc.frequency.linearRampToValueAtTime(200, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch (e) {}
+        }
+
+        function setSpeechRate(rate) {
+            speechRate = rate;
+            const btns = {
+                0.65: document.getElementById('rate-slow'),
+                1.0: document.getElementById('rate-normal'),
+                1.2: document.getElementById('rate-fast')
+            };
+            Object.entries(btns).forEach(([r, el]) => {
+                if (!el) return;
+                if (parseFloat(r) === rate) {
+                    el.className = 'px-2 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
+                } else {
+                    el.className = 'px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                }
+            });
+            const labelMap = { 0.65: 'Mode Lambat (0.65x 🐢)', 1.0: 'Mode Normal (1.0x)', 1.2: 'Mode Cepat (1.2x ⚡)' };
+            showToast(`Kecepatan suara: ${labelMap[rate]}`, 'info');
+        }
+
+        function toggleTranslations() {
+            showTranslations = !showTranslations;
+            const label = document.getElementById('trans-label');
+            const btn = document.getElementById('btn-toggle-trans');
+            if (showTranslations) {
+                label.textContent = 'Arti: Tampil';
+                btn.classList.replace('bg-slate-100', 'bg-emerald-50');
+                btn.classList.replace('text-slate-600', 'text-emerald-700');
+            } else {
+                label.textContent = 'Arti: Sembunyi';
+                btn.classList.replace('bg-emerald-50', 'bg-slate-100');
+                btn.classList.replace('text-emerald-700', 'text-slate-600');
+            }
+            document.querySelectorAll('.translation-text').forEach(el => {
+                el.classList.toggle('hidden', !showTranslations);
+            });
+        }
+
+        // =========================================================================
+        // 3. UI RENDERING (SIDEBAR, CHAPTERS, VOCAB FILTER & AUDIO EXERCISES)
+        // =========================================================================
+        function renderSidebar() {
+            const nav = document.getElementById('chapter-nav');
+            let html = '';
+
+            bookData.chapters.forEach(ch => {
+                const isActive = currentTab === ch.id;
+                html += `
+                    <button onclick="switchTab('${ch.id}')" class="w-full text-left px-3.5 py-2.5 rounded-2xl flex items-center gap-3 transition-all ${
+                        isActive 
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200' 
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }">
+                        <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                            isActive ? 'bg-white/20 text-white' : ch.badgeColor
+                        }">
+                            <i class="fa-solid ${ch.icon} text-xs"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[10px] font-bold uppercase tracking-wider ${isActive ? 'text-indigo-200' : 'text-slate-400'}">${ch.number} • ${ch.vocabulary.length} Kata</div>
+                            <div class="text-sm font-bold truncate">${ch.title}</div>
+                        </div>
+                    </button>
+                `;
+            });
+
+            // Audio Quiz Navigation Button
+            const isQuizActive = currentTab === 'quiz';
+            html += `
+                <div class="pt-3 mt-3 border-t border-slate-100">
+                    <span class="px-3 text-xs font-bold uppercase tracking-wider text-slate-400">Evaluasi & Praktik</span>
+                    <button onclick="switchTab('quiz')" class="mt-2 w-full text-left px-3.5 py-3.5 rounded-2xl flex items-center gap-3 transition-all ${
+                        isQuizActive 
+                        ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-md shadow-orange-200' 
+                        : 'bg-amber-50/80 text-amber-900 border border-amber-200 hover:bg-amber-100'
+                    }">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                            isQuizActive ? 'bg-white/20 text-white' : 'bg-amber-500 text-white'
+                        }">
+                            <i class="fa-solid fa-headphones-simple"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider ${isQuizActive ? 'text-amber-100' : 'text-amber-700'}">4 Mode • 52 Poin</div>
+                            <div class="text-sm font-bold truncate">Bank Latihan Bersuara</div>
+                        </div>
+                    </button>
+                </div>
+            `;
+
+            nav.innerHTML = html;
+        }
+
+        function switchTab(tabId) {
+            stopSpeech();
+            currentTab = tabId;
+            vocabFilterCat = 'All';
+            vocabSearchQuery = '';
+            renderSidebar();
+            if (tabId === 'quiz') {
+                renderAudioExercises();
+            } else {
+                const chapter = bookData.chapters.find(c => c.id === tabId);
+                if (chapter) renderChapter(chapter);
+            }
+            toggleSidebar(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function escapeQuotes(str) {
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        function setVocabCategory(cat) {
+            vocabFilterCat = cat;
+            const chapter = bookData.chapters.find(c => c.id === currentTab);
+            if (chapter) renderVocabGrid(chapter);
+        }
+
+        function handleVocabSearch(val) {
+            vocabSearchQuery = val.toLowerCase().trim();
+            const chapter = bookData.chapters.find(c => c.id === currentTab);
+            if (chapter) renderVocabGrid(chapter);
+        }
+
+        function renderVocabGrid(ch) {
+            const gridContainer = document.getElementById('vocab-grid-container');
+            const filterBar = document.getElementById('vocab-filter-bar');
+            if (!gridContainer) return;
+
+            const categories = ['All', 'Nouns', 'Verbs', 'Adjectives', 'Expressions'];
+            if (filterBar) {
+                filterBar.innerHTML = categories.map(cat => {
+                    const count = cat === 'All' ? ch.vocabulary.length : ch.vocabulary.filter(v => v.cat === cat).length;
+                    if (count === 0 && cat !== 'All') return '';
+                    const active = vocabFilterCat === cat;
+                    return `
+                        <button onclick="setVocabCategory('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                            active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">
+                            ${cat === 'All' ? 'Semua' : cat} (${count})
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const filtered = ch.vocabulary.filter(v => {
+                const matchCat = vocabFilterCat === 'All' || v.cat === vocabFilterCat;
+                const matchSearch = !vocabSearchQuery ||
+                    v.en.toLowerCase().includes(vocabSearchQuery) ||
+                    v.id.toLowerCase().includes(vocabSearchQuery) ||
+                    v.ex.toLowerCase().includes(vocabSearchQuery);
+                return matchCat && matchSearch;
+            });
+
+            const transClass = showTranslations ? '' : 'hidden';
+
+            if (filtered.length === 0) {
+                gridContainer.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-slate-400">
+                        <i class="fa-solid fa-magnifying-glass text-2xl mb-2"></i>
+                        <p class="text-sm font-medium">Tidak ada kosakata yang cocok dengan pencarian "${vocabSearchQuery}".</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gridContainer.innerHTML = filtered.map(v => `
+                <div class="group p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/60 border border-slate-200 hover:border-indigo-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${v.emoji || '📘'}</span>
+                                <div>
+                                    <span class="font-bold text-slate-900 group-hover:text-indigo-700 text-sm sm:text-base leading-snug block">${v.en}</span>
+                                    <span class="text-[11px] font-mono text-slate-400">${v.phonetic}</span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-500">${v.cat}</span>
+                        </div>
+
+                        <div class="translation-text ${transClass} text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg inline-block mb-2">
+                            ${v.id}
+                        </div>
+
+                        <p class="text-xs text-slate-600 italic bg-white/80 p-2 rounded-xl border border-slate-100 mb-3">
+                            "${v.ex}"
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button type="button" onclick="speakEnglish('${escapeQuotes(v.en)}', this)" class="flex-1 py-1.5 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-volume-high"></i> Kata
+                        </button>
+                        <button type="button" onclick="speakEnglish('${escapeQuotes(v.ex)}', this)" class="flex-1 py-1.5 px-2.5 rounded-xl bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 transition" title="Dengarkan contoh kalimat">
+                            <i class="fa-solid fa-comment-dots"></i> Kalimat
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderChapter(ch) {
+            const container = document.getElementById('content-area');
+            const transClass = showTranslations ? '' : 'hidden';
+            const fullReadingText = ch.reading.paragraphs.map(p => p.en).join(' ');
+
+            container.innerHTML = `
+                <!-- Chapter Hero Banner -->
+                <div class="rounded-3xl bg-gradient-to-r ${ch.color} p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                    <div class="relative z-10">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider mb-3">
+                            ${ch.number} • Kurikulum Merdeka • ${ch.vocabulary.length} Kosakata
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-4xl font-extrabold mb-2">${ch.title}</h2>
+                        <p class="text-white/90 text-sm sm:text-base max-w-2xl mb-5">${ch.subtitle}</p>
+                        
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-white/90 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-bullseye"></i> Tujuan Pembelajaran (Learning Objectives):
+                            </h3>
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-white/95">
+                                ${ch.objectives.map(obj => `<li class="flex items-start gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-300"></i> <span>${obj}</span></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    <i class="fa-solid ${ch.icon} absolute -bottom-6 -right-6 text-9xl text-white/10 pointer-events-none"></i>
+                </div>
+
+                <!-- Section 1: Vocabulary Bank with Search, Category Filter & Example Sentences -->
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-sm"><i class="fa-solid fa-spell-check"></i></span>
+                                Vocabulary Bank (${ch.vocabulary.length} Words & Expressions)
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Klik <strong>🔊 Kata</strong> untuk mendengar kosakata atau <strong>💬 Kalimat</strong> untuk mendengar contoh penggunaannya.</p>
+                        </div>
+                        <button onclick="speakEnglish('${escapeQuotes(ch.vocabulary.map(v => v.en).join('. '))}', this)" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold flex items-center gap-2 transition">
+                            <i class="fa-solid fa-play"></i> Putar Semua Kata
+                        </button>
+                    </div>
+
+                    <!-- Search & Category Filter Bar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+                        <div id="vocab-filter-bar" class="flex flex-wrap gap-1.5"></div>
+                        <div class="relative w-full sm:w-60">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" oninput="handleVocabSearch(this.value)" placeholder="Cari kata / arti..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                        </div>
+                    </div>
+
+                    <div id="vocab-grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+                </section>
+
+                <!-- Section 2: Grammar & Useful Expressions Corner -->
+                <section class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 shadow-md">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <span class="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-bold">${ch.grammar.title}</h3>
+                            <p class="text-xs text-indigo-200">Klik tombol speaker untuk mendengarkan contoh pola kalimat.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        ${ch.grammar.rules.map(r => `
+                            <div class="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-1">${r.pattern}</div>
+                                    <div class="text-sm font-semibold text-white mb-2">"${r.example}"</div>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                                    <span class="text-[11px] text-indigo-200">${r.note}</span>
+                                    <button onclick="speakEnglish('${escapeQuotes(r.example)}', this)" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold flex items-center gap-1 flex-shrink-0 transition">
+                                        <i class="fa-solid fa-volume-high"></i> Listen
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <!-- Section 3: Interactive Dialogues (2 Dialogues per Chapter with Auto-Play Highlight) -->
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-8">
+                    ${ch.dialogues.map((dlg, dIdx) => `
+                        <div class="${dIdx > 0 ? 'pt-6 border-t border-slate-200' : ''}">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
+                                <div>
+                                    <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+                                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-sm"><i class="fa-solid fa-comments"></i></span>
+                                        ${dlg.title}
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-1">Putar otomatis baris demi baris dengan penyorotan teks aktif.</p>
+                                </div>
+                                <button onclick="playDialogueSequence('${ch.id}', ${dIdx})" class="px-4 py-2 rounded-xl bg-amber-500 text-white hover:bg-amber-600 text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                                    <i class="fa-solid fa-play"></i> Putar Percakapan Berurutan
+                                </button>
+                            </div>
+
+                            <div class="space-y-3.5">
+                                ${dlg.lines.map((line, idx) => `
+                                    <div id="dlg-${dIdx}-line-${idx}" class="dialogue-line-card flex items-start gap-3 sm:gap-4 rounded-2xl p-1 transition-all ${idx % 2 === 1 ? 'sm:flex-row-reverse' : ''}">
+                                        <div class="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xl flex-shrink-0 shadow-sm">
+                                            ${line.avatar}
+                                        </div>
+                                        <div class="flex-1 max-w-xl p-4 rounded-2xl ${idx % 2 === 1 ? 'bg-indigo-50/80 border border-indigo-100' : 'bg-slate-50 border border-slate-200/80'}">
+                                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                                <span class="text-xs font-bold text-indigo-700">${line.speaker}</span>
+                                                <button onclick="speakEnglish('${escapeQuotes(line.en)}', this)" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-indigo-400 text-indigo-600 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                                                    <i class="fa-solid fa-volume-high"></i> Listen
+                                                </button>
+                                            </div>
+                                            <p class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed">${line.en}</p>
+                                            <p class="translation-text ${transClass} text-xs text-slate-500 mt-1.5 italic border-t border-slate-200/60 pt-1.5">
+                                                "${line.id}"
+                                            </p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </section>
+
+                <!-- Section 4: Reading & Word-by-Word Pronunciation Practice -->
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm"><i class="fa-solid fa-book-reader"></i></span>
+                                ${ch.reading.title}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">Klik kata mana saja di dalam teks untuk mendengar pelafalannya per kata!</p>
+                        </div>
+                        <button onclick="speakEnglish('${escapeQuotes(fullReadingText)}', this)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                            <i class="fa-solid fa-headphones"></i> Bacakan Teks Lengkap
+                        </button>
+                    </div>
+
+                    <div class="space-y-4">
+                        ${ch.reading.paragraphs.map(p => {
+                            const clickableWords = p.en.split(' ').map(word => {
+                                const cleanWord = word.replace(/[.,!?;:"'()]/g, '');
+                                return `<span onclick="speakEnglish('${escapeQuotes(cleanWord)}')" title="Klik untuk dengar kata '${cleanWord}'" class="cursor-pointer hover:bg-indigo-100 hover:text-indigo-800 rounded px-0.5 transition">${word}</span>`;
+                            }).join(' ');
+
+                            return `
+                                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80">
+                                    <div class="flex justify-end mb-2">
+                                        <button onclick="speakEnglish('${escapeQuotes(p.en)}', this)" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-indigo-700 transition">
+                                            <i class="fa-solid fa-volume-high"></i> Dengarkan Paragraf
+                                        </button>
+                                    </div>
+                                    <p class="text-base sm:text-lg text-slate-800 font-medium leading-relaxed">
+                                        ${clickableWords}
+                                    </p>
+                                    <p class="translation-text ${transClass} text-xs sm:text-sm text-slate-600 mt-3 pt-3 border-t border-slate-200 leading-relaxed">
+                                        <strong>Terjemahan:</strong> ${p.id}
+                                    </p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+
+                <!-- Bottom CTA to Practice -->
+                <div class="rounded-3xl bg-indigo-900 text-white p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+                    <div>
+                        <h4 class="font-display font-bold text-lg">Uji Kemampuan ${ch.number} Sekarang!</h4>
+                        <p class="text-xs sm:text-sm text-indigo-200">Tersedia latihan Listening, Dictation, Listen & Match, dan Susun Kalimat bersuara.</p>
+                    </div>
+                    <button onclick="openChapterQuiz('${ch.number}')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition flex-shrink-0">
+                        <i class="fa-solid fa-headphones-simple"></i> Latihan Soal ${ch.number}
+                    </button>
+                </div>
+            `;
+
+            renderVocabGrid(ch);
+        }
+
+        function openChapterQuiz(chapterNumber) {
+            quizFilterChapter = chapterNumber;
+            switchTab('quiz');
+        }
+
+        // =========================================================================
+        // 4. BANK LATIHAN INTERAKTIF BERSUARA (4 MODE: MCQ, DICTATION, MATCH, BUILDER)
+        // =========================================================================
+        function setQuizMode(mode) {
+            stopSpeech();
+            activeQuizMode = mode;
+            renderAudioExercises();
+        }
+
+        function setQuizChapterFilter(ch) {
+            stopSpeech();
+            quizFilterChapter = ch;
+            renderAudioExercises();
+        }
+
+        function renderAudioExercises() {
+            const container = document.getElementById('content-area');
+            const totalScore = calculateScore();
+            const chaptersList = ['All', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6'];
+
+            container.innerHTML = `
+                <!-- Quiz Hero Banner -->
+                <div class="rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 p-6 sm:p-8 text-white shadow-lg">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-2">
+                                4 Mode Latihan Bersuara • 52 Poin Total
+                            </span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mb-1">Bank Latihan Interaktif Bersuara</h2>
+                            <p class="text-white/90 text-sm">Pilih mode latihan di bawah ini untuk melatih pendengaran (Listening), ejaan (Spelling), kosakata, dan susun kalimat.</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/25 text-center min-w-[155px]">
+                            <div class="text-xs font-bold uppercase text-amber-100">Total Skor</div>
+                            <div id="quiz-score-display" class="font-display text-3xl font-extrabold mt-0.5">${totalScore} / 52</div>
+                            <button onclick="resetQuiz()" class="mt-2 text-[11px] font-semibold underline hover:text-amber-100">Reset Semua Skor</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode Selector Tabs -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <button onclick="setQuizMode('mcq')" class="p-3.5 rounded-2xl border text-left transition ${
+                        activeQuizMode === 'mcq' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }">
+                        <div class="text-xs font-bold opacity-80">Mode 1 (18 Soal)</div>
+                        <div class="text-sm font-extrabold flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-headphones"></i> Listening Quiz</div>
+                    </button>
+
+                    <button onclick="setQuizMode('dictation')" class="p-3.5 rounded-2xl border text-left transition ${
+                        activeQuizMode === 'dictation' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }">
+                        <div class="text-xs font-bold opacity-80">Mode 2 (12 Soal)</div>
+                        <div class="text-sm font-extrabold flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-keyboard"></i> Dictation & Spell</div>
+                    </button>
+
+                    <button onclick="setQuizMode('match')" class="p-3.5 rounded-2xl border text-left transition ${
+                        activeQuizMode === 'match' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }">
+                        <div class="text-xs font-bold opacity-80">Mode 3 (12 Pasang)</div>
+                        <div class="text-sm font-extrabold flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-puzzle-piece"></i> Listen & Match</div>
+                    </button>
+
+                    <button onclick="setQuizMode('builder')" class="p-3.5 rounded-2xl border text-left transition ${
+                        activeQuizMode === 'builder' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }">
+                        <div class="text-xs font-bold opacity-80">Mode 4 (10 Soal)</div>
+                        <div class="text-sm font-extrabold flex items-center gap-1.5 mt-0.5"><i class="fa-solid fa-layer-group"></i> Susun Kalimat</div>
+                    </button>
+                </div>
+
+                <!-- Chapter Filter Pills (for MCQ, Dictation, Builder) -->
+                ${activeQuizMode !== 'match' ? `
+                    <div class="bg-white p-3 rounded-2xl border border-slate-200 flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-500 px-2">Filter Bab:</span>
+                        ${chaptersList.map(c => `
+                            <button onclick="setQuizChapterFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                                quizFilterChapter === c ? 'bg-amber-500 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }">
+                                ${c === 'All' ? 'Semua Bab' : c}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : ''}
+
+                <div id="quiz-mode-body"></div>
+            `;
+
+            const body = document.getElementById('quiz-mode-body');
+            if (activeQuizMode === 'mcq') renderModeMCQ(body);
+            else if (activeQuizMode === 'dictation') renderModeDictation(body);
+            else if (activeQuizMode === 'match') renderModeMatch(body);
+            else if (activeQuizMode === 'builder') renderModeBuilder(body);
+        }
+
+        // --- MODE 1: LISTENING MCQ ---
+        function renderModeMCQ(targetEl) {
+            const list = bookData.audioExercises.listeningMCQ.filter(
+                q => quizFilterChapter === 'All' || q.chapter === quizFilterChapter
+            );
+
+            targetEl.innerHTML = `
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-900">Listening Comprehension (${list.length} Soal)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Klik tombol speaker untuk mendengarkan audio (tersedia tombol Normal & Lambat), lalu pilih jawaban yang benar.</p>
+                    </div>
+
+                    ${list.map((item, idx) => {
+                        const answered = userAnswersMCQ[item.id] !== undefined;
+                        const chosen = userAnswersMCQ[item.id];
+                        const isCorrect = chosen === item.correctIndex;
+
+                        return `
+                            <div class="p-5 rounded-2xl border ${answered ? (isCorrect ? 'bg-emerald-50/40 border-emerald-200' : 'bg-rose-50/40 border-rose-200') : 'bg-slate-50 border-slate-200'} transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">Soal #${idx + 1} • ${item.chapter}</span>
+                                    <div class="flex items-center gap-2">
+                                        <button onclick="speakEnglish('${escapeQuotes(item.audioText)}', this, 1.0)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                            <i class="fa-solid fa-volume-high"></i> Putar Audio
+                                        </button>
+                                        <button onclick="speakEnglish('${escapeQuotes(item.audioText)}', this, 0.65)" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center gap-1 transition" title="Putar versi lambat">
+                                            🐢 Lambat
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <p class="font-bold text-slate-800 text-sm sm:text-base mb-4">${item.question}</p>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                    ${item.options.map((opt, optIdx) => {
+                                        let btnStyle = 'bg-white border-slate-200 hover:border-indigo-400 text-slate-700';
+                                        let iconHtml = `<span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center flex-shrink-0">${String.fromCharCode(65 + optIdx)}</span>`;
+
+                                        if (answered) {
+                                            if (optIdx === item.correctIndex) {
+                                                btnStyle = 'bg-emerald-600 border-emerald-600 text-white font-semibold shadow-sm';
+                                                iconHtml = `<i class="fa-solid fa-circle-check text-white text-base"></i>`;
+                                            } else if (optIdx === chosen && chosen !== item.correctIndex) {
+                                                btnStyle = 'bg-rose-600 border-rose-600 text-white font-semibold';
+                                                iconHtml = `<i class="fa-solid fa-circle-xmark text-white text-base"></i>`;
+                                            } else {
+                                                btnStyle = 'bg-white/60 border-slate-200 text-slate-400';
+                                            }
+                                        }
+
+                                        return `
+                                            <button onclick="submitMCQ('${item.id}', ${optIdx})" ${answered ? 'disabled' : ''} class="p-3.5 rounded-xl border text-left text-xs sm:text-sm flex items-center gap-3 transition ${btnStyle}">
+                                                ${iconHtml}
+                                                <span>${opt}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${answered ? `
+                                    <div class="mt-4 p-3.5 rounded-xl ${isCorrect ? 'bg-emerald-100/80 text-emerald-900' : 'bg-rose-100/80 text-rose-900'} text-xs sm:text-sm">
+                                        <div class="font-bold mb-1 flex items-center justify-between">
+                                            <span>${isCorrect ? '🎉 Benar! Hebat sekali!' : '💡 Kurang tepat, simak transkrip audionya:'}</span>
+                                            <button onclick="speakEnglish('${escapeQuotes(item.audioText)}', this)" class="underline font-bold flex items-center gap-1">
+                                                <i class="fa-solid fa-rotate-right"></i> Dengar Ulang
+                                            </button>
+                                        </div>
+                                        <p class="font-mono text-xs bg-white/70 p-2 rounded-lg my-1.5 text-slate-800">"${item.audioText}"</p>
+                                        <p>${item.explanation}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </section>
+            `;
+        }
+
+        // --- MODE 2: DICTATION & SPELLING ---
+        function renderModeDictation(targetEl) {
+            const list = bookData.audioExercises.dictation.filter(
+                d => quizFilterChapter === 'All' || d.chapter === quizFilterChapter
+            );
+
+            targetEl.innerHTML = `
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="mb-6">
+                        <h3 class="font-display text-xl font-bold text-slate-900">Dictation & Spelling (${list.length} Soal)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Dengarkan pelafalan bahasa Inggris, lalu ketik ejaannya dengan tepat. Gunakan tombol <strong>Petunjuk Huruf</strong> jika butuh bantuan.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${list.map((d, idx) => {
+                            const status = userAnswersDictation[d.id];
+                            const letterHint = d.targetText.split(' ').map(w => w[0] + '_'.repeat(w.length - 1)).join(' ');
+                            return `
+                                <div class="p-5 rounded-2xl bg-slate-50 border ${status === true ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-3">
+                                            <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">Dikte #${idx + 1} • ${d.chapter}</span>
+                                            <div class="flex gap-1.5">
+                                                <button onclick="speakEnglish('${escapeQuotes(d.targetText)}', this, 1.0)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition">
+                                                    <i class="fa-solid fa-volume-high"></i> Dengar
+                                                </button>
+                                                <button onclick="speakEnglish('${escapeQuotes(d.targetText)}', this, 0.6)" class="px-2.5 py-1.5 rounded-xl bg-white border border-amber-200 text-amber-700 text-xs font-bold" title="Eja pelan">
+                                                    🐢
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <p class="text-xs text-slate-600 mb-2"><strong>Arti/Konteks:</strong> ${d.hint}</p>
+                                        <div id="hint-box-${d.id}" class="hidden text-xs font-mono bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg mb-2">
+                                            Pola huruf: <strong>${letterHint}</strong>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="flex gap-2">
+                                            <input type="text" id="input-${d.id}" placeholder="Ketik bahasa Inggris..." 
+                                                value="${status === true ? d.targetText : ''}"
+                                                ${status === true ? 'disabled' : ''}
+                                                onkeydown="if(event.key === 'Enter') checkDictation('${d.id}')"
+                                                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+                                            <button onclick="checkDictation('${d.id}')" ${status === true ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-emerald-600 text-white text-xs font-bold transition">
+                                                ${status === true ? '✓ Benar' : 'Cek'}
+                                            </button>
+                                        </div>
+                                        ${status !== true ? `
+                                            <button onclick="document.getElementById('hint-box-${d.id}').classList.toggle('hidden')" class="mt-2 text-[11px] font-semibold text-indigo-600 hover:underline">
+                                                💡 Tampilkan Petunjuk Huruf
+                                            </button>
+                                        ` : `
+                                            <p class="text-xs font-semibold text-emerald-700 mt-2">
+                                                ✅ Tepat! "${d.targetText}" = <em>${d.translation}</em>.
+                                            </p>
+                                        `}
+                                        ${status === false ? `
+                                            <p class="text-xs font-semibold text-rose-600 mt-1">
+                                                ❌ Belum tepat. Periksa kembali ejaan hurufnya!
+                                            </p>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        // --- MODE 3: LISTEN & MATCH ---
+        function renderModeMatch(targetEl) {
+            targetEl.innerHTML = `
+                <section class="space-y-6">
+                    ${bookData.audioExercises.matchingSets.map(set => {
+                        // Deterministic shuffled order for right column
+                        const shuffledRight = [...set.pairs].reverse();
+                        return `
+                            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                                <div class="mb-4">
+                                    <span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-bold">${set.chapter}</span>
+                                    <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1.5">${set.title}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-500">Langkah 1: Klik tombol <strong>Audio Suara</strong> di kolom kiri. Langkah 2: Klik <strong>Arti Bahasa Indonesia</strong> yang sesuai di kolom kanan.</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <!-- Left Column: Audio Buttons -->
+                                    <div class="space-y-2.5">
+                                        <div class="text-xs font-bold uppercase text-slate-400">1. Dengarkan Suara Inggris</div>
+                                        ${set.pairs.map((p, idx) => {
+                                            const isSolved = matchedPairs[p.id];
+                                            const isSelected = selectedMatchAudio === p.id;
+                                            return `
+                                                <button onclick="selectMatchAudio('${p.id}', '${escapeQuotes(p.en)}', this)" ${isSolved ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition ${
+                                                    isSolved
+                                                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold'
+                                                        : isSelected
+                                                            ? 'bg-indigo-600 border-indigo-600 text-white font-bold shadow-md'
+                                                            : 'bg-slate-50 border-slate-200 hover:border-indigo-400 text-slate-800 font-semibold'
+                                                }">
+                                                    <span class="flex items-center gap-2.5">
+                                                        <span class="w-7 h-7 rounded-full ${isSolved ? 'bg-emerald-600 text-white' : isSelected ? 'bg-white text-indigo-600' : 'bg-indigo-100 text-indigo-700'} flex items-center justify-center text-xs font-bold">
+                                                            <i class="fa-solid ${isSolved ? 'fa-check' : 'fa-volume-high'}"></i>
+                                                        </span>
+                                                        <span>${isSolved ? p.en : `Suara #${idx + 1} (Klik untuk dengar)`}</span>
+                                                    </span>
+                                                    ${isSelected && !isSolved ? '<span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Dipilih</span>' : ''}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+
+                                    <!-- Right Column: Indonesian Meanings -->
+                                    <div class="space-y-2.5">
+                                        <div class="text-xs font-bold uppercase text-slate-400">2. Pilih Arti yang Cocok</div>
+                                        ${shuffledRight.map(p => {
+                                            const isSolved = matchedPairs[p.id];
+                                            return `
+                                                <button onclick="selectMatchMeaning('${p.id}')" ${isSolved ? 'disabled' : ''} class="w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition ${
+                                                    isSolved
+                                                        ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold'
+                                                        : 'bg-white border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 text-slate-700 font-semibold'
+                                                }">
+                                                    <span class="flex items-center gap-2.5">
+                                                        <span class="text-lg">${p.emoji}</span>
+                                                        <span>${p.idText}</span>
+                                                    </span>
+                                                    ${isSolved ? '<span class="text-xs text-emerald-600 font-bold">✓ Cocok</span>' : ''}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </section>
+            `;
+        }
+
+        function selectMatchAudio(pairId, enText, btnEl) {
+            selectedMatchAudio = pairId;
+            speakEnglish(enText, btnEl);
+            renderAudioExercises();
+        }
+
+        function selectMatchMeaning(meaningPairId) {
+            if (!selectedMatchAudio) {
+                showToast('Klik salah satu tombol Suara di kolom kiri terlebih dahulu!', 'info');
+                return;
+            }
+            if (selectedMatchAudio === meaningPairId) {
+                matchedPairs[meaningPairId] = true;
+                selectedMatchAudio = null;
+                playSoundEffect('correct');
+                saveProgressToStorage();
+                updateScoreUI();
+                showToast('Pasangan suara dan arti tepat! (+1 Poin)', 'success');
+                renderAudioExercises();
+            } else {
+                playSoundEffect('wrong');
+                showToast('Belum cocok! Dengarkan lagi suaranya dengan saksama.', 'error');
+            }
+        }
+
+        // --- MODE 4: SENTENCE BUILDER / SUSUN KATA ---
+        function renderModeBuilder(targetEl) {
+            const list = bookData.audioExercises.sentenceBuilder.filter(
+                s => quizFilterChapter === 'All' || s.chapter === quizFilterChapter
+            );
+
+            targetEl.innerHTML = `
+                <section class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-900">Sentence Builder — Susun Kata dengan Panduan Suara (${list.length} Soal)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">Dengarkan kalimat bahasa Inggris yang diucapkan, lalu klik kata-kata acak di bawah untuk menyusun kalimatnya!</p>
+                    </div>
+
+                    ${list.map((item, idx) => {
+                        const state = builderProgress[item.id] || { selected: [], solved: false };
+                        // Track which word indices are used
+                        const availableWords = item.words.map((w, wIdx) => ({
+                            word: w,
+                            wIdx,
+                            used: state.selected.some(sel => sel.wIdx === wIdx)
+                        }));
+
+                        return `
+                            <div class="p-5 rounded-2xl border ${state.solved ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50 border-slate-200'}">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">Kalimat #${idx + 1} • ${item.chapter}</span>
+                                    <div class="flex gap-2">
+                                        <button onclick="speakEnglish('${escapeQuotes(item.target)}', this, 1.0)" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                                            <i class="fa-solid fa-volume-high"></i> Dengarkan Kalimat
+                                        </button>
+                                        <button onclick="speakEnglish('${escapeQuotes(item.target)}', this, 0.65)" class="px-2.5 py-1.5 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-bold">
+                                            🐢 Lambat
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Constructed Sentence Box -->
+                                <div class="min-h-[52px] p-3 rounded-xl bg-white border-2 border-dashed ${state.solved ? 'border-emerald-400' : 'border-slate-300'} flex flex-wrap items-center gap-2 mb-3">
+                                    ${state.selected.length === 0
+                                        ? '<span class="text-xs text-slate-400 italic">Klik potongan kata di bawah untuk menyusun kalimat...</span>'
+                                        : state.selected.map((sel, posIdx) => `
+                                            <button onclick="removeBuilderWord('${item.id}', ${posIdx})" ${state.solved ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl ${state.solved ? 'bg-emerald-600 text-white' : 'bg-indigo-600 hover:bg-rose-500 text-white'} text-xs sm:text-sm font-bold shadow-sm transition">
+                                                ${sel.word}
+                                            </button>
+                                        `).join('')
+                                    }
+                                </div>
+
+                                <!-- Word Bank Pool -->
+                                ${!state.solved ? `
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <div class="flex flex-wrap gap-2">
+                                            ${availableWords.map(aw => `
+                                                <button onclick="pickBuilderWord('${item.id}', ${aw.wIdx}, '${escapeQuotes(aw.word)}')" ${aw.used ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-bold transition ${
+                                                    aw.used
+                                                        ? 'bg-slate-200 border-slate-200 text-slate-400 cursor-not-allowed'
+                                                        : 'bg-white border-slate-300 hover:border-indigo-500 text-slate-800 shadow-sm'
+                                                }">
+                                                    ${aw.word}
+                                                </button>
+                                            `).join('')}
+                                        </div>
+
+                                        <div class="flex gap-2">
+                                            <button onclick="clearBuilder('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
+                                                Hapus
+                                            </button>
+                                            <button onclick="checkBuilder('${item.id}')" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
+                                                Periksa Kalimat
+                                            </button>
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div class="text-xs sm:text-sm font-semibold text-emerald-700 flex items-center justify-between">
+                                        <span>✅ Sempurna! Artinya: <em>"${item.translation}"</em></span>
+                                        <button onclick="speakEnglish('${escapeQuotes(item.target)}', this)" class="underline font-bold">🔊 Putar Ulang</button>
+                                    </div>
+                                `}
+                            </div>
+                        `;
+                    }).join('')}
+                </section>
+            `;
+        }
+
+        function pickBuilderWord(id, wIdx, word) {
+            const state = builderProgress[id] || { selected: [], solved: false };
+            if (state.solved) return;
+            state.selected.push({ wIdx, word });
+            builderProgress[id] = state;
+            playSoundEffect('click');
+            speakEnglish(word);
+            renderAudioExercises();
+        }
+
+        function removeBuilderWord(id, posIdx) {
+            const state = builderProgress[id];
+            if (!state || state.solved) return;
+            state.selected.splice(posIdx, 1);
+            playSoundEffect('click');
+            renderAudioExercises();
+        }
+
+        function clearBuilder(id) {
+            builderProgress[id] = { selected: [], solved: false };
+            renderAudioExercises();
+        }
+
+        function checkBuilder(id) {
+            const item = bookData.audioExercises.sentenceBuilder.find(s => s.id === id);
+            const state = builderProgress[id];
+            if (!item || !state || state.selected.length === 0) {
+                showToast('Susun kata-katanya terlebih dahulu!', 'info');
+                return;
+            }
+            const userSentence = state.selected.map(s => s.word).join(' ');
+            if (userSentence.toLowerCase() === item.target.toLowerCase()) {
+                state.solved = true;
+                builderProgress[id] = state;
+                playSoundEffect('correct');
+                speakEnglish(`Wonderful! ${item.target}`);
+                saveProgressToStorage();
+                updateScoreUI();
+                showToast('Susunan kalimat benar! (+1 Poin)', 'success');
+                renderAudioExercises();
+            } else {
+                playSoundEffect('wrong');
+                speakEnglish(item.target);
+                showToast('Urutan kata belum tepat. Dengarkan lagi kalimatnya!', 'error');
+            }
+        }
+
+        function submitMCQ(questionId, optionIndex) {
+            const q = bookData.audioExercises.listeningMCQ.find(item => item.id === questionId);
+            if (!q) return;
+
+            userAnswersMCQ[questionId] = optionIndex;
+            const isCorrect = optionIndex === q.correctIndex;
+
+            if (isCorrect) {
+                playSoundEffect('correct');
+                speakEnglish('Great job! That is correct.');
+                showToast('Jawaban kamu benar! (+1 Poin)', 'success');
+            } else {
+                playSoundEffect('wrong');
+                speakEnglish('Nice try. Let us check the correct answer.');
+                showToast('Jawaban kurang tepat. Lihat pembahasannya!', 'error');
+            }
+
+            saveProgressToStorage();
+            updateScoreUI();
+            renderAudioExercises();
+        }
+
+        function checkDictation(dictId) {
+            const item = bookData.audioExercises.dictation.find(d => d.id === dictId);
+            const inputEl = document.getElementById(`input-${dictId}`);
+            if (!item || !inputEl) return;
+
+            const userVal = inputEl.value.trim().toLowerCase().replace(/[.!?]/g, '');
+            const targetVal = item.targetText.toLowerCase();
+
+            if (!userVal) {
+                showToast('Ketik jawaban terlebih dahulu sebelum menekan Cek.', 'info');
+                return;
+            }
+
+            if (userVal === targetVal) {
+                userAnswersDictation[dictId] = true;
+                playSoundEffect('correct');
+                speakEnglish(`Excellent! ${item.targetText}`);
+                showToast('Ejaan tepat sekali! (+1 Poin)', 'success');
+            } else {
+                userAnswersDictation[dictId] = false;
+                playSoundEffect('wrong');
+                speakEnglish(item.targetText);
+                showToast('Ejaan belum tepat, dengarkan lagi pelafalannya!', 'error');
+            }
+
+            saveProgressToStorage();
+            updateScoreUI();
+            renderAudioExercises();
+        }
+
+        function calculateScore() {
+            let score = 0;
+            bookData.audioExercises.listeningMCQ.forEach(q => {
+                if (userAnswersMCQ[q.id] === q.correctIndex) score++;
+            });
+            bookData.audioExercises.dictation.forEach(d => {
+                if (userAnswersDictation[d.id] === true) score++;
+            });
+            Object.values(matchedPairs).forEach(val => {
+                if (val === true) score++;
+            });
+            Object.values(builderProgress).forEach(st => {
+                if (st && st.solved === true) score++;
+            });
+            return score;
+        }
+
+        function updateScoreUI() {
+            const score = calculateScore();
+            const total = 52; // 18 MCQ + 12 Dictation + 12 Match + 10 Builder
+            const pct = Math.min(100, (score / total) * 100);
+
+            const sidebarScore = document.getElementById('sidebar-score');
+            const sidebarProgress = document.getElementById('sidebar-progress');
+            const quizDisplay = document.getElementById('quiz-score-display');
+
+            if (sidebarScore) sidebarScore.textContent = `${score} / ${total}`;
+            if (sidebarProgress) sidebarProgress.style.width = `${pct}%`;
+            if (quizDisplay) quizDisplay.textContent = `${score} / ${total}`;
+        }
+
+        function resetQuiz() {
+            userAnswersMCQ = {};
+            userAnswersDictation = {};
+            matchedPairs = {};
+            selectedMatchAudio = null;
+            builderProgress = {};
+            saveProgressToStorage();
+            updateScoreUI();
+            renderAudioExercises();
+            showToast('Semua skor latihan telah di-reset. Selamat berlatih lagi!', 'info');
+        }
+
+        // =========================================================================
+        // 5. STANDALONE HTML FILE DOWNLOADER & UTILITIES
+        // =========================================================================
+        function downloadStandaloneBook() {
+            try {
+                // Capture current full HTML document to save as standalone offline-capable file
+                const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Buku_Digital_Bahasa_Inggris_Kelas_7_Bersuara.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Berhasil mengunduh file Buku Digital & Latihan Bersuara!', 'success');
+            } catch (err) {
+                showToast('Gagal mengunduh file. Silakan coba lagi.', 'error');
+            }
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const shouldOpen = forceState !== undefined ? forceState : !isOpen;
+
+            if (shouldOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar());
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-volume-high'}"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Initial App Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgressFromStorage();
+            renderSidebar();
+            renderChapter(bookData.chapters[0]);
+            updateScoreUI();
+        });
+    </script>
+</body>
+</html>
